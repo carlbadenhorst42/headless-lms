@@ -2,8 +2,7 @@ import "server-only";
 
 /**
  * Shared plumbing for server-side SDK reads: the per-call header bag carrying
- * the visitor's cookie, domain and IP address. Importing it configures the SDK
- * through `server-sdk.ts`.
+ * the visitor's cookie, domain and IP address.
  *
  * The SDK `client` is a module-level singleton shared across all concurrent
  * requests, so the cookie is threaded per-call via the `headers` option — never
@@ -11,7 +10,7 @@ import "server-only";
  */
 import { cookies, headers } from "next/headers";
 
-import "./server-sdk";
+import { ensureServerSdk } from "./server-sdk";
 import { visitorHeaders } from "./visitor";
 
 /**
@@ -22,6 +21,7 @@ import { visitorHeaders } from "./visitor";
  * when the domain belongs to another organization.
  */
 export async function authHeaders(): Promise<{ headers: Record<string, string> }> {
+  ensureServerSdk();
   return {
     headers: { cookie: (await cookies()).toString(), ...visitorHeaders(await headers()) },
   };

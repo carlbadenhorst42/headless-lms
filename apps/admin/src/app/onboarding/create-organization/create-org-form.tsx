@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { unstable_rethrow } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -46,7 +47,7 @@ export function CreateOrgForm() {
     // The Server Action doesn't relay better-auth's refreshed cookie to the
     // browser, so force the cookie cache to refresh before re-resolving the session.
     await authClient.getSession({ query: { disableCookieCache: true } });
-    window.location.assign("/onboarding");
+    window.location.assign(appPath("/onboarding"));
   }
 
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -34,7 +35,7 @@ export function ForgotPasswordForm() {
     setFormError(null);
     const { error } = await requestPasswordReset({
       email: values.email,
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${window.location.origin}${appPath("/reset-password")}`,
     });
     if (error) {
       setFormError(error.message ?? "Couldn't send the reset link");

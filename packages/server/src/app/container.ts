@@ -122,7 +122,9 @@ import {
 } from '@headless-lms/core/assets';
 import {
   IntegrationsServiceImpl,
+  createIntegrationsRegistry,
   integrationsQueryAccess,
+  type Integration,
   type IntegrationsQueries,
 } from '@headless-lms/core/integrations';
 import {
@@ -200,8 +202,10 @@ export interface AdapterOverrides {
 export interface BuildContainerOptions {
   /** Installation's plugins folder, scanned by loadIntegrations. Absent → no integrations. */
   pluginsDir?: string;
+  integrations?: Integration[];
   adapters?: AdapterOverrides;
   roles?: readonly RoleDefinition[];
+  waitUntil?: (task: Promise<unknown>) => void;
   /** Live chat hub timings. Absent → the defaults (1 s state flush, 30 s session check). */
   live?: ChatHubOptions;
 }
@@ -210,6 +214,7 @@ export interface Config {
   databaseUrl: string;
   databasePool?: DatabasePoolOptions;
   authBaseURL: string;
+  sharedStudentOrigin?: string;
   authSecret: string;
   trustedOrigins: string[];
   /** Branding threaded into every email template. Default: brandName "Headless LMS", baseUrl = adminAppUrl. */
@@ -279,6 +284,7 @@ export function resolveLoggingConfig(config: LoggingConfig = {}): Required<Loggi
 }
 
 export interface Container {
+  sharedStudentOrigin?: string;
   auth: BetterAuth;
   mcp: McpEndpoints;
   platform: PlatformKeyCheck | null;
@@ -501,7 +507,7 @@ export async function buildContainer(
     },
     logger: logger.child({ name: 'org' }),
     mailer,
-    inviteUrls: { adminAppUrl: config.adminAppUrl },
+    inviteUrls: { adminAppUrl: config.adminAppUrl, sharedStudentOrigin: config.sharedStudentOrigin },
     grants: (): GrantReader => entitlements,
   });
 
@@ -783,7 +789,9 @@ export async function buildContainer(
   // plugins folder (directory name = integration id), loaded at startup.
   // Connect/configure reject undeclared ids and validate config with the
   // integration's own schema. No folder → no integrations.
-  const integrationsRegistry = await loadIntegrations(options?.pluginsDir, integrationsLogger);
+  const integrationsRegistry = options?.integrations
+    ? createIntegrationsRegistry(options.integrations)
+    : await loadIntegrations(options?.pluginsDir, integrationsLogger);
   // Integrations: credential + connection writes + outbox append in one tx
   // (a tx-bound credential store instance shares the scope's transaction).
   const integrationsUow = new DrizzleUnitOfWork(db, (tx) => ({
@@ -933,6 +941,8 @@ export async function buildContainer(
   const auth: BetterAuth = new BetterAuth({
     db,
     baseUrl: config.authBaseURL,
+    sharedStudentOrigin: config.sharedStudentOrigin,
+    waitUntil: options?.waitUntil,
     mcp: {
       oauthEnabled: mcp.oauthEnabled,
       resource: mcp.resource,
@@ -1036,6 +1046,7 @@ export async function buildContainer(
   orgAdminRef.current = auth;
 
   return {
+    sharedStudentOrigin: config.sharedStudentOrigin,
     auth,
     mcp,
     platform,

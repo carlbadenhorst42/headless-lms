@@ -19,7 +19,7 @@ import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 
-import { API_URL } from "@/lib/api/api-url";
+import { apiBaseUrl } from "@/lib/api/api-url";
 import { visitorHeaders } from "@/lib/api/visitor";
 import { requireCourseApp } from "@/lib/app";
 
@@ -32,7 +32,7 @@ export interface ServerSession {
 export const getServerSession = cache(async (): Promise<ServerSession | null> => {
   const cookie = (await cookies()).toString();
   if (!cookie) return null;
-  const res = await fetch(`${API_URL}/api/auth/get-session`, {
+  const res = await fetch(`${apiBaseUrl()}/api/auth/get-session`, {
     headers: { cookie, ...visitorHeaders(await headers()) },
     cache: "no-store",
   });

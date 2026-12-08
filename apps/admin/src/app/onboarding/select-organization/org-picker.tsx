@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
@@ -28,7 +29,7 @@ export function OrgPicker({ organizations, oauth }: { organizations: Org[]; oaut
     if (oauth) return;
     // Back to the decision point, not straight to the dashboard: it re-resolves
     // the session and routes on what actually landed.
-    window.location.assign("/onboarding");
+    window.location.assign(appPath("/onboarding"));
   }
 
   return (

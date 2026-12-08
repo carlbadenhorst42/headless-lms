@@ -5,7 +5,7 @@ import { headers } from "next/headers";
 import { notFound, unstable_rethrow } from "next/navigation";
 import { Apps, type GetAppResponse } from "@headless-lms/sdk";
 
-import "./api/server-sdk";
+import { ensureServerSdk } from "./api/server-sdk";
 import { statusOf } from "./api/shared";
 import { shortLived } from "./api/short-lived";
 import { visitorHeaders } from "./api/visitor";
@@ -19,6 +19,7 @@ export const appAtDomain = cache(async (): Promise<GetAppResponse | null> => {
   const visitor = visitorHeaders(await headers());
   return kept(visitor.origin, async () => {
     try {
+      ensureServerSdk();
       return await Apps.getApp({ headers: visitor });
     } catch (e) {
       unstable_rethrow(e);

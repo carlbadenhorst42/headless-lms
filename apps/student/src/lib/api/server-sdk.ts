@@ -3,7 +3,7 @@ import "server-only";
 import { redirect } from "next/navigation";
 import { configureSdk } from "@headless-lms/sdk";
 
-import { API_URL } from "./api-url";
+import { apiBaseUrl } from "./api-url";
 import { ApiError, responseMessage, responseStatus } from "./shared";
 
 // The client throws on failure rather than returning a result envelope, so no
@@ -22,10 +22,16 @@ import { ApiError, responseMessage, responseStatus } from "./shared";
 // see a signed-in user and bounce right back to the page that 401'd. Disposing
 // of the dead session is this failure's business, not the login page's, and a
 // render cannot clear cookies — the route handler can.
-configureSdk({
-  baseUrl: API_URL,
-  onError: (error, response) => {
-    if (response?.status === 401) redirect("/session/reset");
-    return new ApiError(responseStatus(response), responseMessage(error, response));
-  },
-});
+let configured = false;
+
+export function ensureServerSdk(): void {
+  if (configured) return;
+  configureSdk({
+    baseUrl: apiBaseUrl(),
+    onError: (error, response) => {
+      if (response?.status === 401) redirect("/session/reset");
+      return new ApiError(responseStatus(response), responseMessage(error, response));
+    },
+  });
+  configured = true;
+}

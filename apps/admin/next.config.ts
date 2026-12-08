@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
+import { basePath } from "./src/lib/base-path";
 
 const nextConfig: NextConfig = {
+  basePath,
   // Admin dashboard for the headless LMS — back-office surface.
   // The SDK and the installed editor ship TypeScript source from the
   // workspace, so Next must transpile them (this also keeps the editor's

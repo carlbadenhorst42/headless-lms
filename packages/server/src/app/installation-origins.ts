@@ -12,10 +12,11 @@ export function installationOrigins(config: {
   adminAppUrl: string;
   authBaseURL: string;
   trustedOrigins: readonly string[];
+  sharedStudentOrigin?: string;
 }): string[] {
   return [
     required('ADMIN_APP_URL (adminAppUrl)', config.adminAppUrl),
     required('BETTER_AUTH_URL (authBaseURL)', config.authBaseURL),
     ...config.trustedOrigins.map(webOrigin).filter((origin) => origin !== null),
-  ];
+  ].filter((origin) => origin !== config.sharedStudentOrigin);
 }

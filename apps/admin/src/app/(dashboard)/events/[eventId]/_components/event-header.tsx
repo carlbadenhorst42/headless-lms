@@ -22,7 +22,7 @@ import {
 import { formatEventDate, hasEnded } from "../../_lib/event-time";
 import { EventTabsNav } from "./event-tabs-nav";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+import { browserApiUrl } from "@/lib/api/browser-url";
 
 function goingText(attendees: number, capacity: number | null): string {
   if (capacity !== null) return `${formatNumber(attendees)} of ${formatNumber(capacity)} going`;
@@ -138,7 +138,7 @@ export function EventHeader({
 
         <div className="flex shrink-0 items-center gap-2">
           <Button variant="ghost" asChild>
-            <a href={`${API_URL}/api/events/${event.id}/calendar`} download>
+            <a href={`${browserApiUrl}/api/events/${event.id}/calendar`} download>
               <CalendarPlus />
               Calendar file
             </a>

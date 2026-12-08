@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,8 +33,8 @@ export function SignInLinkForm({ next }: { next: string | null }) {
     setError(null);
     const { error: authError } = await authClient.signIn.magicLink({
       email: values.email,
-      callbackURL: `${window.location.origin}${next ?? "/"}`,
-      errorCallbackURL: `${window.location.origin}${withNext("/login", next)}`,
+      callbackURL: `${window.location.origin}${appPath(next ?? "/")}`,
+      errorCallbackURL: `${window.location.origin}${appPath(withNext("/login", next))}`,
     });
     if (authError) {
       setError(authError.message ?? "Couldn't send the email. Try again.");

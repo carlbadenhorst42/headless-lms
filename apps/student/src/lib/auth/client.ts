@@ -15,8 +15,11 @@
 import { createAuthClient } from "better-auth/react";
 import { magicLinkClient } from "better-auth/client/plugins";
 
+import { appPath } from "@/lib/base-path";
+
 export const authClient = createAuthClient({
   ...(typeof window !== "undefined" && { baseURL: window.location.origin }),
+  basePath: appPath("/api/auth"),
   plugins: [magicLinkClient()],
 });
 

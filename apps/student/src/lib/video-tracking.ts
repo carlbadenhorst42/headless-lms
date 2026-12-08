@@ -1,3 +1,5 @@
+import { appPath } from "./base-path";
+
 // Watch-reporting policy: what to send and when. The island emits raw facts;
 // this module turns them into report items for the progress endpoint.
 import type { MediaTrackingEvent } from "@headless-lms/editor";
@@ -192,7 +194,7 @@ export function flushKeepalive(activityId: string, items: VideoReportItem[]): vo
     activity: activityId,
     reports: items as ReportBody["reports"],
   };
-  void fetch("/api/member/progress", {
+  void fetch(appPath("/api/member/progress"), {
     method: "POST",
     credentials: "include",
     keepalive: true,

@@ -1,5 +1,6 @@
-import { readFile } from "node:fs/promises";
-import { createOpenAPI } from "fumadocs-openapi/server";
+import { createOpenAPI, type OpenAPIServer } from "fumadocs-openapi/server";
+
+import spec from "../../../packages/sdk/openapi.json";
 
 const specPath = "../../packages/sdk/openapi.json";
 
@@ -9,14 +10,14 @@ const specPath = "../../packages/sdk/openapi.json";
 export const openapi = createOpenAPI({
   input: {
     [specPath]: async () => {
-      const document = JSON.parse(await readFile(specPath, "utf8"));
-      const schemas = document.components?.schemas ?? {};
+      const document = structuredClone(spec);
+      const schemas: Record<string, unknown> = document.components?.schemas ?? {};
       for (const name of ["JsonValue", "JsonValueInput"]) {
         if (name in schemas) {
           schemas[name] = {};
         }
       }
-      return document;
+      return document as unknown as Awaited<ReturnType<OpenAPIServer["getSchema"]>>["bundled"];
     },
   },
 });

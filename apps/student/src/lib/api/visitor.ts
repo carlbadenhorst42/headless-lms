@@ -1,3 +1,5 @@
+import { basePath } from "../base-path";
+
 function first(value: string | null): string | null {
   const head = value?.split(",")[0]?.trim();
   return head ? head : null;
@@ -9,10 +11,15 @@ export function visitorOrigin(headers: Headers): string {
   return `${proto}://${host}`;
 }
 
-export function visitorHeaders(headers: Headers): { origin: string; "x-forwarded-for"?: string } {
+export function visitorHeaders(headers: Headers): {
+  origin: string;
+  "x-forwarded-for"?: string;
+  "x-lms-student-portal"?: "1";
+} {
   const forwardedFor = headers.get("x-forwarded-for");
   return {
     origin: visitorOrigin(headers),
+    ...(basePath && { "x-lms-student-portal": "1" as const }),
     ...(forwardedFor && { "x-forwarded-for": forwardedFor }),
   };
 }

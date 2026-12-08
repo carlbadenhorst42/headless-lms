@@ -10,12 +10,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { UNREACHABLE } from "@/lib/api/refusal";
 import type { ConnectedApp } from "@/lib/api/types";
-import { API_URL } from "@/lib/auth/client";
 import { formatDate } from "@/lib/format";
 
 import { revokeConnectedAppAction } from "./actions";
 
-export function ConnectedAppsView({ apps }: { apps: ConnectedApp[] }) {
+export function ConnectedAppsView({ apps, mcpUrl }: { apps: ConnectedApp[]; mcpUrl: string }) {
   const router = useRouter();
   const [target, setTarget] = useState<ConnectedApp | null>(null);
   const [pending, startTransition] = useTransition();
@@ -48,7 +47,7 @@ export function ConnectedAppsView({ apps }: { apps: ConnectedApp[] }) {
       >
         {apps.length === 0 ? (
           <p className="text-sm text-ink-3">
-            No apps connected. Add <span className="font-mono text-ink-2">{`${API_URL}/mcp`}</span>{" "}
+            No apps connected. Add <span className="font-mono text-ink-2">{`${mcpUrl}`}</span>{" "}
             as a connector in ChatGPT or Claude.
           </p>
         ) : (

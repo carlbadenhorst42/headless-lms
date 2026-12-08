@@ -1,0 +1,103 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "admin": {
+      "root": "apps/admin",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_LMS_SERVICES=1 pnpm build",
+      "devCommand": "NEXT_PUBLIC_LMS_SERVICES=1 next dev",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api",
+          "format": "url",
+          "env": "LMS_API_INTERNAL_URL"
+        }
+      ]
+    },
+    "student": {
+      "root": "apps/student",
+      "framework": "nextjs",
+      "buildCommand": "NEXT_PUBLIC_LMS_SERVICES=1 pnpm build",
+      "devCommand": "NEXT_PUBLIC_LMS_SERVICES=1 next dev",
+      "bindings": [
+        {
+          "type": "service",
+          "service": "api",
+          "format": "url",
+          "env": "LMS_API_INTERNAL_URL"
+        }
+      ]
+    },
+    "website": {
+      "root": "apps/website",
+      "framework": "nextjs"
+    },
+    "api": {
+      "root": "apps/api",
+      "framework": "fastify",
+      "entrypoint": "src/server.ts",
+      "buildCommand": "pnpm --filter '@headless-lms/api^...' -r build",
+      "devCommand": "pnpm --filter '@headless-lms/api^...' -r build && pnpm exec tsx watch --env-file-if-exists=../../.env src/server.ts"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/search",
+      "destination": {
+        "service": "website"
+      }
+    },
+    {
+      "source": "/api/:path*",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/mcp",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource/:path*",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/.well-known/oauth-authorization-server/api/auth",
+      "destination": {
+        "service": "api"
+      }
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": {
+        "service": "admin"
+      }
+    },
+    {
+      "source": "/student/:path*",
+      "destination": {
+        "service": "student"
+      }
+    },
+    {
+      "source": "/(.*)",
+      "destination": {
+        "service": "website"
+      }
+    }
+  ],
+  "daemons": {
+    "worker": {
+      "root": ".",
+      "entrypoint": "Dockerfile.worker",
+      "instances": {
+        "iad1": 1
+      }
+    }
+  }
+}

@@ -10,7 +10,7 @@ export function requestDomain(request: FastifyRequest): string | null {
 const lookups = new WeakMap<FastifyRequest, Promise<AppAt | null>>();
 
 export function requestApp(
-  container: Pick<Container, 'apps' | 'requestContext'>,
+  container: Pick<Container, 'apps' | 'requestContext' | 'sharedStudentOrigin'>,
   request: FastifyRequest,
 ): Promise<AppAt | null> {
   const known = lookups.get(request);
@@ -18,6 +18,9 @@ export function requestApp(
     return known;
   }
   const domain = requestDomain(request);
+  if (domain === container.sharedStudentOrigin && request.headers['x-lms-student-portal'] !== '1') {
+    return Promise.resolve(null);
+  }
   const lookup = domain
     ? container.apps.at(domain).then((at) => {
         if (at) {

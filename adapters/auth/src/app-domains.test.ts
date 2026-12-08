@@ -21,11 +21,18 @@ const logger = {
   child: () => logger,
 };
 
-function world(opts: Pick<CreateAuthOptions, "cookieDomain"> & { appDomains?: boolean } = {}) {
+function world(
+  opts: Pick<CreateAuthOptions, "cookieDomain" | "sharedStudentOrigin"> & {
+    appDomains?: boolean;
+  } = {},
+) {
   const domains = new Map<string, string[]>([
     [ACME, ["sarah@example.com"]],
     [OTHER, ["james@example.com"]],
   ]);
+  if (opts.sharedStudentOrigin) {
+    domains.set(opts.sharedStudentOrigin, ["sarah@example.com"]);
+  }
   const resets: string[] = [];
   const magicLinks: string[] = [];
   const asked: Record<"reset" | "changed" | "magicLink" | "session", string[][]> = {
@@ -49,6 +56,7 @@ function world(opts: Pick<CreateAuthOptions, "cookieDomain"> & { appDomains?: bo
   const options = buildAuthOptions({
     db: {} as NodePgDatabase,
     baseUrl: API,
+    sharedStudentOrigin: opts.sharedStudentOrigin,
     secret: "a".repeat(32),
     trustedOrigins: [ADMIN],
     ...(opts.appDomains !== false && { appDomains }),
@@ -98,7 +106,12 @@ function world(opts: Pick<CreateAuthOptions, "cookieDomain"> & { appDomains?: bo
     telemetry: { enabled: false },
   });
 
-  function post(path: string, origin: string, body: unknown): Promise<Response> {
+  function post(
+    path: string,
+    origin: string,
+    body: unknown,
+    headers: Record<string, string> = {},
+  ): Promise<Response> {
     return auth.handler(
       new Request(`${API}/api/auth${path}`, {
         method: "POST",
@@ -108,6 +121,7 @@ function world(opts: Pick<CreateAuthOptions, "cookieDomain"> & { appDomains?: bo
           "sec-fetch-site": "same-origin",
           "sec-fetch-mode": "cors",
           "sec-fetch-dest": "empty",
+          ...headers,
         },
         body: JSON.stringify(body),
       }),
@@ -158,6 +172,42 @@ function world(opts: Pick<CreateAuthOptions, "cookieDomain"> & { appDomains?: bo
     atApi,
   };
 }
+
+it("scopes learner requests on a shared host while staff sign-in stays installation-scoped", async () => {
+  const w = world({ sharedStudentOrigin: API });
+  await w.signUp("sarah@example.com");
+
+  await w.signIn("sarah@example.com", API);
+  expect(w.asked.session.at(-1)).toEqual([]);
+
+  await w.post(
+    "/sign-in/email",
+    API,
+    {
+      email: "sarah@example.com",
+      password: PASSWORD,
+    },
+    { "x-lms-student-portal": "1" },
+  );
+  expect(w.asked.session.at(-1)).toEqual([API]);
+
+  await w.post("/request-password-reset", API, {
+    email: "sarah@example.com",
+    redirectTo: `${API}/student/reset-password`,
+  });
+  await w.settled();
+  expect(w.asked.reset.at(-1)).toEqual([API]);
+  expect(new URL(w.resets.at(-1)!).searchParams.get("callbackURL")).toBe(
+    `${API}/student/reset-password`,
+  );
+
+  await w.post("/request-password-reset", API, {
+    email: "sarah@example.com",
+    redirectTo: `${API}/admin/reset-password`,
+  });
+  await w.settled();
+  expect(w.asked.reset.at(-1)).toEqual([]);
+});
 
 describe("sign-in from an app's domain", () => {
   it("is accepted from the domain of an organization's app and from a listed origin", async () => {

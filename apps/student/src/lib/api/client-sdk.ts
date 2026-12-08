@@ -5,13 +5,15 @@
 // other status and the caller decides what to do with it.
 import { configureSdk } from "@headless-lms/sdk";
 
+import { basePath } from "@/lib/base-path";
+
 import { ApiError, responseMessage, responseStatus } from "./shared";
 
 let configured = false;
 export function ensureClientSdk(): void {
   if (configured) return;
   configureSdk({
-    baseUrl: "",
+    baseUrl: basePath,
     onError: (error, response) =>
       new ApiError(responseStatus(response), responseMessage(error, response)),
   });

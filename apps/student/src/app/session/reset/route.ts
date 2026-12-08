@@ -15,13 +15,14 @@
  */
 import { type NextRequest, NextResponse } from "next/server";
 
-import { API_URL } from "@/lib/api/api-url";
+import { appPath } from "@/lib/base-path";
+import { apiBaseUrl } from "@/lib/api/api-url";
 import { visitorHeaders, visitorOrigin } from "@/lib/api/visitor";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest): Promise<NextResponse> {
-  const response = NextResponse.redirect(new URL("/login", visitorOrigin(req.headers)), {
+  const response = NextResponse.redirect(new URL(appPath("/login"), visitorOrigin(req.headers)), {
     // 303: whatever the browser was doing, what follows is a plain GET.
     status: 303,
   });
@@ -30,7 +31,7 @@ export async function GET(req: NextRequest): Promise<NextResponse> {
   if (cookie) {
     // better-auth rejects a POST whose Origin it doesn't trust, so send the
     // domain the visitor is on — an app's domain is trusted by the API.
-    const signedOut = await fetch(`${API_URL}/api/auth/sign-out`, {
+    const signedOut = await fetch(`${apiBaseUrl()}/api/auth/sign-out`, {
       method: "POST",
       headers: {
         cookie,

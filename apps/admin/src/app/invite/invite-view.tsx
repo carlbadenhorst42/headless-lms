@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
@@ -13,12 +14,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/app-shell/logo";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+import { browserApiUrl } from "@/lib/api/browser-url";
 
 type Stage = "activating" | "create" | "signin" | "invalid";
 
 async function getInvite(token: string): Promise<{ email: string } | null> {
-  const res = await fetch(`${API_URL}/api/organizations/invites/${encodeURIComponent(token)}`, {
+  const res = await fetch(`${browserApiUrl}/api/organizations/invites/${encodeURIComponent(token)}`, {
     credentials: "include",
   });
   if (!res.ok) return null;
@@ -27,7 +28,7 @@ async function getInvite(token: string): Promise<{ email: string } | null> {
 
 /** Claims the invite for the fresh session, then refreshes the cookie cache. */
 async function acceptInvite(token: string): Promise<boolean> {
-  const res = await fetch(`${API_URL}/api/organizations/invites/accept`, {
+  const res = await fetch(`${browserApiUrl}/api/organizations/invites/accept`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
@@ -77,7 +78,7 @@ export function InviteView() {
         const session = await authClient.getSession();
         if (session.data) {
           if (await acceptInvite(token)) {
-            window.location.assign("/");
+            window.location.assign(appPath("/"));
             return;
           }
           setError("Signed in, but the invitation could not be accepted.");
@@ -213,7 +214,7 @@ function CreateAccountForm({
     }
     // The membership landed on the session server-side; a full reload lets the
     // server session resolver re-run and render the dashboard.
-    window.location.assign("/");
+    window.location.assign(appPath("/"));
   }
 
   return (
@@ -277,7 +278,7 @@ function SignInForm({ email, token }: { email: string; token: string }) {
     }
     // The membership landed on the session server-side; full reload so the
     // server session resolver picks it up.
-    window.location.assign("/");
+    window.location.assign(appPath("/"));
   }
 
   return (

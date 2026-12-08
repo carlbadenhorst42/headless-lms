@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -32,7 +33,7 @@ export function ForgotPasswordForm({ next }: { next: string | null }) {
     setError(null);
     const { error: authError } = await authClient.requestPasswordReset({
       email: values.email,
-      redirectTo: `${window.location.origin}${withNext("/reset-password", next)}`,
+      redirectTo: `${window.location.origin}${appPath(withNext("/reset-password", next))}`,
     });
     if (authError) {
       setError(authError.message ?? "Couldn't send the email. Try again.");

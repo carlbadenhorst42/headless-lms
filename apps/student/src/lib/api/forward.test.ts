@@ -32,6 +32,21 @@ function api(answer: (seen: Seen) => Response) {
 const visitor = { host: "learn.acme.com", "x-forwarded-proto": "https" };
 
 describe("forwardToApi", () => {
+  it("strips the student prefix and keeps the binding path, query, and learner scope", async () => {
+    const { calls, send } = api(() => Response.json({ ok: true }));
+    await forwardToApi(
+      new Request("https://learn.acme.com/student/api/app?preview=1", {
+        headers: { ...visitor, "x-lms-student-portal": "invalid" },
+      }),
+      `${API}/binding`,
+      send,
+      "/student",
+    );
+    expect(calls[0]!.url).toBe(`${API}/binding/api/app?preview=1`);
+    expect(calls[0]!.headers.get("x-lms-student-portal")).toBe("1");
+    expect(calls[0]!.headers.get("origin")).toBe("https://learn.acme.com");
+  });
+
   it("sends the same path and query to the API, with the cookie and the visitor's IP address", async () => {
     const { calls, send } = api(() => Response.json({ ok: true }));
     const res = await forwardToApi(

@@ -12,6 +12,7 @@ const NOT_FORWARDED = new Set([
   "trailer",
   "transfer-encoding",
   "upgrade",
+  "x-lms-student-portal",
 ]);
 
 const NOT_RETURNED = new Set([
@@ -29,14 +30,20 @@ export async function forwardToApi(
   request: Request,
   apiUrl: string,
   send: typeof fetch = fetch,
+  basePath = "",
 ): Promise<Response> {
   const { pathname, search } = new URL(request.url);
+  const apiPath =
+    basePath && pathname.startsWith(`${basePath}/api/`)
+      ? pathname.slice(basePath.length)
+      : pathname;
   const headers = new Headers();
   request.headers.forEach((value, key) => {
     if (!NOT_FORWARDED.has(key)) {
       headers.set(key, value);
     }
   });
+  if (basePath) headers.set("x-lms-student-portal", "1");
   const read = request.method === "GET" || request.method === "HEAD";
   if (read && !headers.has("origin")) {
     headers.set("origin", visitorOrigin(request.headers));
@@ -44,7 +51,7 @@ export async function forwardToApi(
 
   let answer: Response;
   try {
-    answer = await send(`${apiUrl}${pathname}${search}`, {
+    answer = await send(`${apiUrl}${apiPath}${search}`, {
       method: request.method,
       headers,
       redirect: "manual",

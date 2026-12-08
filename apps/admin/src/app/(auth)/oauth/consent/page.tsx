@@ -4,7 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { Badge } from "@/components/ui/badge";
-import { API_URL } from "@/lib/api/api-url";
+import { apiBaseUrl } from "@/lib/api/api-url";
 import { serverApi } from "@/lib/api/server";
 import {
   clientDisplayName,
@@ -26,7 +26,7 @@ async function clientName(clientId: string): Promise<string> {
   const cookie = (await headers()).get("cookie") ?? "";
   try {
     const res = await fetch(
-      `${API_URL}/api/auth/oauth2/public-client?client_id=${encodeURIComponent(clientId)}`,
+      `${apiBaseUrl()}/api/auth/oauth2/public-client?client_id=${encodeURIComponent(clientId)}`,
       { headers: { cookie }, cache: "no-store" },
     );
     return clientDisplayName(clientId, res.ok, res.ok ? await res.json() : null);

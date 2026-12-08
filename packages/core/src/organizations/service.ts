@@ -105,6 +105,7 @@ type InvitedPerson = { firstName: string | null; lastName: string | null };
 
 export interface InviteUrls {
   adminAppUrl: string;
+  sharedStudentOrigin?: string;
 }
 
 export type OrganizationServiceParams = {
@@ -1915,7 +1916,10 @@ export class OrganizationServiceImpl implements OrganizationService {
     if (learner && !domain) {
       throw new Error('a learner invite needs the domain its link opens');
     }
-    const base = learner ? `${domain}/welcome` : `${this.inviteUrls.adminAppUrl}/invite`;
+    const studentPrefix = domain === this.inviteUrls.sharedStudentOrigin ? '/student' : '';
+    const base = learner
+      ? `${domain}${studentPrefix}/welcome`
+      : `${this.inviteUrls.adminAppUrl}/invite`;
     const query = learner
       ? new URLSearchParams({ token })
       : new URLSearchParams({ token, email: invite.email });

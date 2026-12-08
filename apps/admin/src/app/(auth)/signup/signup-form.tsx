@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -36,7 +37,7 @@ export function SignupForm() {
       setFormError(error.message ?? "Couldn't create your account");
       return;
     }
-    window.location.assign("/onboarding");
+    window.location.assign(appPath("/onboarding"));
   }
 
   return (

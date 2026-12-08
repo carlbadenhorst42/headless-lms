@@ -1,0 +1,13 @@
+FROM node:22-bookworm-slim
+WORKDIR /app
+RUN corepack enable
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
+COPY apps/api apps/api
+COPY packages packages
+COPY adapters adapters
+COPY plugins plugins
+COPY tools/eslint-plugin-api-design tools/eslint-plugin-api-design
+RUN pnpm --filter '@headless-lms/api...' install --frozen-lockfile
+RUN pnpm --filter '@headless-lms/api...' -r build
+ENV NODE_ENV=production
+CMD ["node", "apps/api/dist/worker.js"]

@@ -15,12 +15,12 @@ import { createAuthClient } from "better-auth/react";
 import { organizationClient } from "better-auth/client/plugins";
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 
-export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+import { browserApiUrl } from "@/lib/api/browser-url";
 
 export const authClient = createAuthClient({
   // better-auth appends its basePath (`/api/auth`) to this origin; the browser
   // carries the session cookie cross-origin via credentials:include.
-  baseURL: API_URL,
+  ...(browserApiUrl && { baseURL: browserApiUrl }),
   plugins: [organizationClient(), oauthProviderClient()],
 });
 

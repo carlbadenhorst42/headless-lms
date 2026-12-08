@@ -22,7 +22,7 @@ import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
-import { API_URL } from "../api/api-url";
+import { apiBaseUrl } from "../api/api-url";
 import { logger } from "@/lib/log";
 
 const log = logger.child({ name: "auth" });
@@ -41,8 +41,8 @@ export const getServerSession = cache(async (): Promise<ServerSession | null> =>
   if (!cookie) return null;
 
   const [res, orgsRes] = await Promise.all([
-    fetch(`${API_URL}/api/auth/get-session`, { headers: { cookie }, cache: "no-store" }),
-    fetch(`${API_URL}/api/auth/organization/list`, { headers: { cookie }, cache: "no-store" }),
+    fetch(`${apiBaseUrl()}/api/auth/get-session`, { headers: { cookie }, cache: "no-store" }),
+    fetch(`${apiBaseUrl()}/api/auth/organization/list`, { headers: { cookie }, cache: "no-store" }),
   ]);
   if (!res.ok) {
     log.warn({ status: res.status }, "session rejected by api");

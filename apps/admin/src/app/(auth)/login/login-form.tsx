@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useState } from "react";
 import Link from "next/link";
 import { useForm } from "react-hook-form";
@@ -43,7 +44,7 @@ export function LoginForm() {
     }
     if (isOAuthFlow(new URLSearchParams(window.location.search))) return;
     // Full load: the cookie has just changed and /onboarding resolves it server-side.
-    window.location.assign("/onboarding");
+    window.location.assign(appPath("/onboarding"));
   }
 
   return (

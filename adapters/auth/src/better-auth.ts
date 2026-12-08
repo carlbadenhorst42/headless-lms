@@ -134,9 +134,40 @@ function decidingDomains(headers: Headers, url?: string): string[] {
   return page ? [page] : [];
 }
 
-function sessionDomains(ctx: GenericEndpointContext | null): string[] {
+function isStudentCallback(value: string | null, sharedOrigin: string): boolean {
+  if (!value || !URL.canParse(value)) {
+    return false;
+  }
+  const url = new URL(value);
+  return url.origin === sharedOrigin &&
+    (url.pathname === "/student" || url.pathname.startsWith("/student/"));
+}
+
+function scopedDomains(
+  domains: string[],
+  sharedOrigin: string | undefined,
+  headers?: Headers,
+  url?: string,
+): string[] {
+  if (!sharedOrigin || headers?.get("x-lms-student-portal") === "1") {
+    return domains;
+  }
+  if (url && URL.canParse(url)) {
+    const params = new URL(url).searchParams;
+    if (CALLBACK_PARAMS.some((param) => isStudentCallback(params.get(param), sharedOrigin))) {
+      return domains;
+    }
+  }
+  return domains.filter((domain) => domain !== sharedOrigin);
+}
+
+function sessionDomains(ctx: GenericEndpointContext | null, sharedOrigin?: string): string[] {
   const headers = ctx?.request?.headers ?? ctx?.headers;
-  return headers ? decidingDomains(headers, ctx?.request?.url) : [];
+  if (!headers) {
+    return [];
+  }
+  const url = ctx?.request?.url;
+  return scopedDomains(decidingDomains(headers, url), sharedOrigin, headers, url);
 }
 
 function within(origin: string, cookieDomain: string): boolean {
@@ -266,12 +297,14 @@ export function buildAuthOptions(opts: CreateAuthOptions) {
     email: string,
     link: string,
   ): Promise<{ url: string; domains: string[] } | null> => {
-    const returnTo = webOrigin(new URL(link).searchParams.get("callbackURL"));
+    const candidates = scopedDomains(callbackOrigins(link), opts.sharedStudentOrigin, undefined, link);
+    const callback = webOrigin(new URL(link).searchParams.get("callbackURL"));
+    const returnTo = callback && candidates.includes(callback) ? callback : null;
     const domains = returnTo ? [returnTo] : [];
     if (!appDomains) {
       return { url: link, domains };
     }
-    const decided = await appDomains.linkDomain(email, returnTo, callbackOrigins(link));
+    const decided = await appDomains.linkDomain(email, returnTo, candidates);
     if (decided.refused) {
       return null;
     }
@@ -342,7 +375,7 @@ export function buildAuthOptions(opts: CreateAuthOptions) {
       }),
       onPasswordReset: detached("onPasswordReset", async (data, request?: Request) => {
         const page = request ? pageOrigin(request.headers) : null;
-        await onPasswordReset(data, { domains: page ? [page] : [] });
+        await onPasswordReset(data, { domains: scopedDomains(page ? [page] : [], opts.sharedStudentOrigin, request?.headers) });
       }),
       revokeSessionsOnPasswordReset: true,
     },
@@ -416,7 +449,7 @@ export function buildAuthOptions(opts: CreateAuthOptions) {
       session: {
         create: {
           before: beforeCreateSession
-            ? (session, ctx) => beforeCreateSession(session, { domains: sessionDomains(ctx) })
+            ? (session, ctx) => beforeCreateSession(session, { domains: sessionDomains(ctx, opts.sharedStudentOrigin) })
             : undefined,
         },
       },

@@ -207,6 +207,11 @@ export function loadPlatformConfig(): ContainerConfig["platform"] {
 function loadContainerConfig(): ContainerConfig {
   const clientOrigins = parseClientOrigins();
   const apiOrigin = process.env.BETTER_AUTH_URL ?? "http://localhost:8000";
+  const rawSharedOrigin = process.env.SHARED_STUDENT_ORIGIN;
+  const sharedStudentOrigin = rawSharedOrigin ? new URL(rawSharedOrigin).origin : undefined;
+  if (sharedStudentOrigin && sharedStudentOrigin !== new URL(apiOrigin).origin) {
+    throw new Error("SHARED_STUDENT_ORIGIN must match the public API origin");
+  }
   const trustedOrigins = [...new Set([...clientOrigins, apiOrigin])];
   const adminAppUrl = process.env.ADMIN_APP_URL ?? clientOrigins[0] ?? "http://localhost:8001";
   return {
@@ -219,6 +224,7 @@ function loadContainerConfig(): ContainerConfig {
     databaseUrl: process.env.DATABASE_URL ?? "",
     databasePool: parseDatabasePool(),
     authBaseURL: apiOrigin,
+    sharedStudentOrigin,
     authSecret: process.env.BETTER_AUTH_SECRET ?? "",
     trustedOrigins,
     emailBranding: {

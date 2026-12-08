@@ -1,5 +1,6 @@
 "use client";
 
+import { appPath } from "@/lib/base-path";
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
@@ -19,7 +20,7 @@ function attemptSignOut(onFailure: () => void) {
         onFailure();
         return;
       }
-      window.location.assign("/login");
+      window.location.assign(appPath("/login"));
     })
     .catch(onFailure);
 }

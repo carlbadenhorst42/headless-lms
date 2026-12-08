@@ -71,6 +71,8 @@ export interface CreateAuthOptions {
   baseUrl: string;
   secret: string;
   trustedOrigins: string[];
+  sharedStudentOrigin?: string;
+  waitUntil?: (task: Promise<unknown>) => void;
   appDomains?: AppDomains;
   /** Logs failures that must not abort an auth flow (e.g. a failed invite email). */
   logger: Logger;
