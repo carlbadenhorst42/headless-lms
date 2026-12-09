@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { buildServer, closeOnSignals, createContainer } from "@headless-lms/server";
 import { MarkdownBodyParser } from "@headless-lms/adapter-body-markdown";
 import { ResendEmailAdapter } from "@headless-lms/adapter-email-resend";
+import { GmailEmailAdapter } from "@headless-lms/adapter-email-gmail";
 import { MinioStorageAdapter } from "@headless-lms/adapter-storage-minio";
 import { HatchetAutomationEngine } from "@headless-lms/adapter-workflow-hatchet";
 import { ReactEmailTemplateRenderer } from "@headless-lms/adapter-email-templates";
@@ -12,6 +13,7 @@ import { FileSinkEmailAdapter } from "@headless-lms/adapter-defaults/email";
 import {
   loadEmailConfig,
   loadEmailSinkDir,
+  loadGmailConfig,
   loadPushConfig,
   loadServerConfig,
   loadStorageConfig,
@@ -20,13 +22,16 @@ import {
 const config = loadServerConfig();
 const emailConfig = loadEmailConfig();
 const emailSinkDir = loadEmailSinkDir();
+const gmailConfig = loadGmailConfig();
 const pushConfig = loadPushConfig();
 const container = await createContainer(config, {
   pluginsDir: fileURLToPath(new URL("./plugins/", import.meta.url)),
   adapters: {
     email: emailSinkDir
       ? new FileSinkEmailAdapter(emailSinkDir)
-      : emailConfig && new ResendEmailAdapter(emailConfig),
+      : gmailConfig
+        ? new GmailEmailAdapter(gmailConfig)
+        : emailConfig && new ResendEmailAdapter(emailConfig),
     storage: new MinioStorageAdapter(loadStorageConfig()),
     templates: new ReactEmailTemplateRenderer(),
     ...(process.env.HATCHET_CLIENT_TOKEN

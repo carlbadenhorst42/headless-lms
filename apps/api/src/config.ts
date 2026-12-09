@@ -3,6 +3,7 @@
 // touches process.env.
 import type { ServerConfig, ContainerConfig, PushConfig } from "@headless-lms/server";
 import type { ResendEmailConfig } from "@headless-lms/adapter-email-resend";
+import type { GmailEmailConfig } from "@headless-lms/adapter-email-gmail";
 import type { MinioStorageConfig } from "@headless-lms/adapter-storage-minio";
 
 /** EMAIL_SINK_DIR wins over RESEND_API_KEY: development writes every email there. */
@@ -17,6 +18,34 @@ export function loadEmailConfig(): ResendEmailConfig | undefined {
     return undefined;
   }
   return { apiKey, from: process.env.EMAIL_FROM ?? "onboarding@resend.dev" };
+}
+
+export function loadGmailConfig(
+  env: NodeJS.ProcessEnv = process.env,
+): GmailEmailConfig | undefined {
+  if (env.EMAIL_PROVIDER !== "gmail" || env.EMAIL_SINK_DIR) {
+    return undefined;
+  }
+  const names = [
+    "GMAIL_CLIENT_ID",
+    "GMAIL_CLIENT_SECRET",
+    "GMAIL_REFRESH_TOKEN",
+    "GMAIL_SENDER_EMAIL",
+  ] as const;
+  const missing = names.filter((name) => !env[name]?.trim());
+  if (missing.length) {
+    throw new Error(`incomplete Gmail configuration: set ${missing.join(", ")}`);
+  }
+  const senderEmail = env.GMAIL_SENDER_EMAIL!.trim();
+  if (!/^[^\s<>,@]+@[^\s<>,@]+\.[^\s<>,@]+$/.test(senderEmail)) {
+    throw new Error("GMAIL_SENDER_EMAIL must contain a single mailbox address");
+  }
+  return {
+    clientId: env.GMAIL_CLIENT_ID!.trim(),
+    clientSecret: env.GMAIL_CLIENT_SECRET!.trim(),
+    refreshToken: env.GMAIL_REFRESH_TOKEN!.trim(),
+    senderEmail,
+  };
 }
 
 function providerEnv(provider: string, names: string[]): Record<string, string> | undefined {
