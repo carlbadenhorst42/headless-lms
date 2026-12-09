@@ -17,7 +17,14 @@ const nextConfig: NextConfig = {
     }
     const apiUrl =
       process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
-    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+    const apiPaths = [
+      "/api/:path*",
+      "/mcp",
+      "/.well-known/oauth-protected-resource",
+      "/.well-known/oauth-protected-resource/mcp",
+      "/.well-known/oauth-authorization-server/api/auth",
+    ];
+    return apiPaths.map((path) => ({ source: path, destination: `${apiUrl}${path}` }));
   },
   async redirects() {
     return [
