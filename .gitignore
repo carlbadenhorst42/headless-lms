@@ -80,7 +80,9 @@ CLAUDE.local.md
 .playwright-mcp
 tmp
 .mcp.json
-.agents
+.agents/*
+!.agents/environment.json
+!.agents/skills
 .codex
 .vercel
 .env*
