@@ -19,6 +19,7 @@
   "dependencies": {
     "@headless-lms/adapter-body-markdown": "workspace:*",
     "@headless-lms/adapter-defaults": "workspace:*",
+    "@headless-lms/adapter-email-gmail": "workspace:*",
     "@headless-lms/adapter-email-resend": "workspace:*",
     "@headless-lms/adapter-email-templates": "workspace:*",
     "@headless-lms/adapter-push": "workspace:*",
