@@ -23,7 +23,9 @@ afterEach(() => vi.restoreAllMocks());
 describe("GmailEmailAdapter", () => {
   it("sends a base64url MIME message with plain text and HTML", async () => {
     const credentials = vi.spyOn(OAuth2Client.prototype, "setCredentials");
-    vi.spyOn(OAuth2Client.prototype, "getAccessToken").mockResolvedValue({ token: "access" });
+    vi.spyOn(OAuth2Client.prototype, "getAccessToken").mockImplementation(async () => ({
+      token: "access",
+    }));
     const send = vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 200 }));
 
     await new GmailEmailAdapter(config, send).send(message);
@@ -61,7 +63,9 @@ describe("GmailEmailAdapter", () => {
   it.each([400, 429, 503])(
     "classifies an HTTP %i response without exposing its body",
     async (status) => {
-      vi.spyOn(OAuth2Client.prototype, "getAccessToken").mockResolvedValue({ token: "access" });
+      vi.spyOn(OAuth2Client.prototype, "getAccessToken").mockImplementation(async () => ({
+        token: "access",
+      }));
       const send = vi.fn<typeof fetch>().mockResolvedValue(new Response("private", { status }));
       const rejection = new GmailEmailAdapter(config, send).send(message);
       await expect(rejection).rejects.toThrow(`Gmail send failed with status ${status}`);
