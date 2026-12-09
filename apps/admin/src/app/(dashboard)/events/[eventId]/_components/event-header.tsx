@@ -10,6 +10,7 @@ import { EventStatusBadge } from "@/components/status-badge";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import { UNREACHABLE } from "@/lib/api/refusal";
+import { PUBLIC_API_URL } from "@/lib/api/public-api-url";
 import { usePermissions } from "@/lib/auth/permissions-context";
 import type { EventItem } from "@/lib/api/types";
 import { formatNumber } from "@/lib/format";
@@ -22,7 +23,7 @@ import {
 import { formatEventDate, hasEnded } from "../../_lib/event-time";
 import { EventTabsNav } from "./event-tabs-nav";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API_URL = PUBLIC_API_URL;
 
 function goingText(attendees: number, capacity: number | null): string {
   if (capacity !== null) return `${formatNumber(attendees)} of ${formatNumber(capacity)} going`;

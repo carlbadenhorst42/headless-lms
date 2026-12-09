@@ -14,7 +14,7 @@
     "lint": "eslint src",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "db:migrate": "tsx --env-file=../../.env ../../packages/cli/src/index.ts migrate",
-    "db:migrate:deploy": "tsx ../../packages/cli/src/index.ts migrate"
+    "db:migrate:deploy": "node dist/migrate.js"
   },
   "dependencies": {
     "@headless-lms/adapter-body-markdown": "workspace:*",
