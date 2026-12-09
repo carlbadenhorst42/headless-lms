@@ -19,3 +19,5 @@ export type {
   ReportProgressInput,
 } from './types.js';
 export type { ProgressEvent, ProgressStarted, ProgressCompleted } from './events.js';
+export type { AssignmentRepository, StoredAttempt } from './assignment-ports.js';
+export { AssignmentService } from './assignments.js';

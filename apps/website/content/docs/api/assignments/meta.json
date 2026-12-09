@@ -1,0 +1,12 @@
+{
+  "title": "Assignments",
+  "description": "Course assignments, private submissions, rubrics and grade release",
+  "pages": [
+    "setAssignment",
+    "getMyAssignment",
+    "submitAssignment",
+    "listAssignmentSubmissions",
+    "gradeAssignment",
+    "reopenAssignment"
+  ]
+}

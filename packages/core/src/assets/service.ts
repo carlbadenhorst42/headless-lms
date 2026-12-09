@@ -126,6 +126,9 @@ export class AssetsServiceImpl implements AssetsService {
 
   async requestUpload(input: RequestUploadInput, actor: Actor): Promise<PendingUpload> {
     const orgId = actor.orgId;
+    if (input.assignmentOnly && input.source !== 'member') {
+      throw new InvalidInputError('Assignment files must be member uploads');
+    }
     if (input.source === 'member') {
       if (input.contentId !== undefined) {
         throw new InvalidInputError('A member upload is not for a content item');
@@ -134,6 +137,7 @@ export class AssetsServiceImpl implements AssetsService {
         filename: input.filename,
         contentType: input.contentType,
         source: 'member',
+        assignmentOnly: input.assignmentOnly,
         uploadedBy: actor.id,
         contentId: null,
       });
@@ -172,6 +176,7 @@ export class AssetsServiceImpl implements AssetsService {
       filename: string;
       contentType: string;
       source: AssetSource;
+      assignmentOnly?: true;
       uploadedBy: string;
       contentId: string | null;
     },
@@ -190,6 +195,7 @@ export class AssetsServiceImpl implements AssetsService {
         key,
         kind,
         source: input.source,
+        ...(input.assignmentOnly ? { assignmentOnly: true as const } : {}),
         filename: input.filename,
         contentType: input.contentType,
         size: 0,
@@ -240,11 +246,36 @@ export class AssetsServiceImpl implements AssetsService {
     return confirmed;
   }
 
+  async assignmentFiles(orgId: string, assetIds: string[]) {
+    return Promise.all(
+      (await this.readyAmong(orgId, assetIds, true))
+        .filter((asset) => asset.source === 'member')
+        .map(async (asset) => ({
+          id: asset.id,
+          filename: asset.filename,
+          url: await this.storage.presignDownload({
+            key: asset.key,
+            downloadFilename: asset.filename,
+            expiresInSeconds: 300,
+            privateCache: true,
+          }),
+        })),
+    );
+  }
+
+  async ownsAssignmentUpload(orgId: string, assetId: string, orgUserId: string): Promise<boolean> {
+    const asset = await this.repo.findById(orgId, assetId);
+    return (
+      asset?.assignmentOnly === true && asset.status === 'ready' && asset.uploadedBy === orgUserId
+    );
+  }
+
   async ownsUpload(orgId: string, assetId: string, orgUserId: string): Promise<boolean> {
     const asset = await this.repo.findById(orgId, assetId);
     return (
       asset !== null &&
       asset.source === 'member' &&
+      !asset.assignmentOnly &&
       asset.status === 'ready' &&
       asset.uploadedBy === orgUserId
     );
@@ -268,6 +299,7 @@ export class AssetsServiceImpl implements AssetsService {
     return (
       asset !== null &&
       asset.source === 'member' &&
+      !asset.assignmentOnly &&
       asset.kind === 'image' &&
       asset.status === 'ready' &&
       asset.uploadedBy === orgUserId
@@ -351,6 +383,9 @@ export class AssetsServiceImpl implements AssetsService {
     const orgId = actor.orgId;
     const asset = await this.repo.findById(orgId, id);
     const own = asset !== null && asset.source === 'member' && asset.uploadedBy === actor.id;
+    if (asset?.assignmentOnly && !own) {
+      throw new NotFoundError('Asset', id);
+    }
     if (!own) {
       actor.permissions.require('media:delete');
     }
@@ -570,13 +605,22 @@ export class AssetsServiceImpl implements AssetsService {
     return updated;
   }
 
-  private async readyAmong(orgId: string, assetIds: readonly string[]): Promise<Asset[]> {
+  private async readyAmong(
+    orgId: string,
+    assetIds: readonly string[],
+    assignmentOnly = false,
+  ): Promise<Asset[]> {
     const ids = [...new Set(assetIds)];
     if (ids.length === 0) {
       return [];
     }
     const rows = await this.repo.findByIds(orgId, ids);
-    return rows.filter((asset) => asset.orgId === orgId && asset.status === 'ready');
+    return rows.filter(
+      (asset) =>
+        asset.orgId === orgId &&
+        asset.status === 'ready' &&
+        !!asset.assignmentOnly === assignmentOnly,
+    );
   }
 
   private async discard(orgId: string, asset: Asset): Promise<boolean> {

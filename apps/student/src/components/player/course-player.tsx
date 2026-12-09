@@ -34,6 +34,7 @@ import type { MediaTrackingEvent } from "@headless-lms/editor";
 import { PlayerHeader } from "./player-header";
 import { CurriculumSidebar, type SidebarStyle } from "./curriculum-sidebar";
 import { FooterNav } from "./footer-nav";
+import { AssignmentPanel } from "./assignment-panel";
 import { ContentArea } from "./content/content-area";
 import { DiscussionPanel } from "./discussion/discussion-panel";
 import { useIsNarrow } from "./use-viewport";
@@ -333,6 +334,13 @@ export function CoursePlayer({
               <editorMedia.MediaProvider onEvent={onMediaEvent} startPosition={startPosition}>
                 <ContentArea node={curLesson ? renderedContent[curLessonId] : null} />
               </editorMedia.MediaProvider>
+              {curLesson?.hasAssignment && (
+                <AssignmentPanel
+                  key={curLessonId}
+                  activityId={curLessonId}
+                  onSubmitted={() => setLessonStatus(curLessonId, "completed")}
+                />
+              )}
               {curLessonId && (
                 <DiscussionPanel
                   key={curLessonId}
@@ -351,7 +359,7 @@ export function CoursePlayer({
               onPrev={goPrev}
               onNext={() => goNext(false)}
               onFinish={onBack}
-              onMarkComplete={markComplete}
+              onMarkComplete={curLesson?.hasAssignment ? undefined : markComplete}
             />
           </main>
         </div>

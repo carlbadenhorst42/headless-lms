@@ -46,6 +46,7 @@ export interface PresignDownloadInput {
   expiresInSeconds: number;
   /** Force a download with this filename (Content-Disposition: attachment). */
   downloadFilename?: string;
+  privateCache?: boolean;
 }
 
 export interface ObjectStorage {

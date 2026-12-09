@@ -25,6 +25,7 @@ describe.skipIf(!url)("removing a person and deleting an organization on Postgre
   const space = genId("space");
   const topic = genId("topic");
   const photo = genId("asset");
+  const submissionFile = genId("asset");
   const post = genId("post");
   const comment = genId("comment");
   const removedComment = genId("comment");
@@ -66,6 +67,15 @@ describe.skipIf(!url)("removing a person and deleting an organization on Postgre
       filename: "me.png",
       contentType: "image/png",
     });
+    await fixture.asset(submissionFile, people.emma, {
+      kind: "document",
+      filename: "assignment.pdf",
+      contentType: "application/pdf",
+    });
+    await sql("update assets set assignment_only = true where org_id = $1 and id = $2", [
+      org,
+      submissionFile,
+    ]);
     await fixture.post(post, community, space, people.james, { topicId: topic });
     await fixture.comment(comment, post, community, people.james, "Hola James");
     await fixture.comment(removedComment, post, community, people.emma, "Spam", "removed");
@@ -160,6 +170,17 @@ describe.skipIf(!url)("removing a person and deleting an organization on Postgre
     await sql(
       "insert into activity_assets (org_id, id, activity_id, asset_id) values ($1, $2, $3, $4)",
       [org, genId("activityAsset"), activity, photo],
+    );
+    await sql(
+      `insert into assignment_attempts
+        (org_id, activity_id, org_user_id, attempt, assignment, submitted_at, text)
+      values ($1, $2, $3, 1, '{"instructions":"Submit evidence","dueAt":null,"criteria":[]}', now(), 'Evidence')`,
+      [org, activity, people.emma],
+    );
+    await sql(
+      `insert into assignment_files (org_id, activity_id, org_user_id, attempt, asset_id)
+      values ($1, $2, $3, 1, $4)`,
+      [org, activity, people.emma, submissionFile],
     );
     await sql(
       `insert into comments (org_id, id, activity_id, org_user_id, body) values ($1, $2, $3, $4, 'On the lesson')`,

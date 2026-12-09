@@ -52,7 +52,7 @@ describe('permission list', () => {
     const levelPrefix = new RegExp(`^(${contentTypeSchema.options.join('|')}|org)_`);
     for (const key of ALL_PERMISSIONS) {
       const [resource, action] = key.split(':');
-      expect(['read', 'write', 'delete', 'moderate']).toContain(action);
+      expect(['read', 'write', 'delete', 'moderate', 'grade']).toContain(action);
       expect(resource).not.toMatch(levelPrefix);
     }
   });
@@ -185,7 +185,12 @@ describe('org roles', () => {
     ]);
     const added = list.find((r) => r.key === 'role_1')!;
     expect(added.added).toBe(true);
-    expect(added.permissions).toEqual(['courses:read', 'courses:moderate', 'progress:read']);
+    expect(added.permissions).toEqual([
+      'courses:read',
+      'courses:moderate',
+      'courses:grade',
+      'progress:read',
+    ]);
   });
 
   it('gives the owner every permission, including one the base never listed', () => {

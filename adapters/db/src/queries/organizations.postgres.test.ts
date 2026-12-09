@@ -1017,7 +1017,13 @@ describe.skipIf(!url)("organizations queries on Postgres", () => {
         customized: true,
         system: false,
         givable: true,
-        permissions: ["courses:read", "courses:write", "courses:moderate", "progress:read"],
+        permissions: [
+          "courses:read",
+          "courses:write",
+          "courses:moderate",
+          "courses:grade",
+          "progress:read",
+        ],
       });
       expect(roles.find((role) => role.key === "owner")).toMatchObject({
         system: true,

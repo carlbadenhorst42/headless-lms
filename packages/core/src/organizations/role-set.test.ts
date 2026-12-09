@@ -47,7 +47,7 @@ describe('orgRoleSet', () => {
       name: 'Teaching assistant',
       base: 'instructor',
       levels: ['course'],
-      permissions: ['courses:read', 'courses:moderate', 'progress:read'],
+      permissions: ['courses:read', 'courses:moderate', 'courses:grade', 'progress:read'],
       added: true,
       customized: true,
       system: false,

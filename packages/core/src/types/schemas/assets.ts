@@ -15,6 +15,7 @@ export const assetSchema = z
     orgId: idSchema,
     id: idSchema,
     key: z.string().trim().min(1),
+    assignmentOnly: z.literal(true).optional(),
     kind: assetKindSchema,
     source: assetSourceSchema,
     filename: z.string().trim().min(1),
@@ -117,6 +118,7 @@ export const requestUploadInputSchema = z
     filename: z.string().trim().min(1).max(255),
     contentType: z.string().trim().min(1).max(255),
     source: assetSourceSchema.optional(),
+    assignmentOnly: z.literal(true).optional(),
     contentId: idSchema.optional(),
   })
   .strict();

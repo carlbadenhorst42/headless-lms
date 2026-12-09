@@ -44,6 +44,7 @@ export const DEFAULT_ROLES: readonly RoleDefinition[] = [
       'courses:read',
       'courses:write',
       'courses:moderate',
+      'courses:grade',
       'progress:read',
       'api_keys:read',
       'api_keys:write',

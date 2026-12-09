@@ -83,9 +83,10 @@ export class MinioStorageAdapter implements ObjectStorage {
   }
 
   async presignDownload(input: PresignDownloadInput): Promise<string> {
+    const cacheControl = input.privateCache ? "private, no-store" : PUBLIC_CACHE_CONTROL;
     await this.ensureBucket();
     const respHeaders: Record<string, string> = {
-      "response-cache-control": PUBLIC_CACHE_CONTROL,
+      "response-cache-control": cacheControl,
     };
     if (input.downloadFilename) {
       respHeaders["response-content-disposition"] =

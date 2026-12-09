@@ -232,6 +232,20 @@
       "when": 1796299880800,
       "tag": "0032_invite_name",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796813192814,
+      "tag": "0033_assignments",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796813274084,
+      "tag": "0034_assignment_file_privacy",
+      "breakpoints": true
     }
   ]
 }

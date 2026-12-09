@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, bigint, timestamp, primaryKey, index } from "drizzle-orm/pg-core";
+import { pgTable, text, boolean, bigint, timestamp, primaryKey, index } from "drizzle-orm/pg-core";
 import type { Asset } from "@headless-lms/core/schemas";
 import { genId } from "@headless-lms/core/shared/id";
 import { organizations } from "./organizations.js";
@@ -15,6 +15,7 @@ export const assets = pgTable(
       .notNull()
       .$defaultFn(() => genId("asset")),
     key: text("key").notNull(),
+    assignmentOnly: boolean("assignment_only").notNull().default(false),
     kind: text("kind", { enum: ["image", "video", "audio", "document"] }).notNull(),
     source: text("source", { enum: ["library", "member"] })
       .notNull()
@@ -41,4 +42,6 @@ export const assets = pgTable(
   }),
 );
 
-type _AssetsDrift = Expect<NoDrift<typeof assets.$inferSelect, Asset>>;
+type _AssetsDrift = Expect<
+  NoDrift<Omit<typeof assets.$inferSelect, "assignmentOnly">, Omit<Asset, "assignmentOnly">>
+>;
