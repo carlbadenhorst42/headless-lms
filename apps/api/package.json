@@ -7,13 +7,14 @@
   "scripts": {
     "dev": "tsx watch --env-file=../../.env src/main.ts | pino-pretty",
     "build": "tsdown",
-    "start": "node --env-file=../../.env dist/main.js",
+    "start": "node --env-file-if-exists=../../.env dist/main.js",
     "gen:openapi": "tsx --env-file=../../.env scripts/gen-openapi.ts",
     "gen:mcp-docs": "tsx scripts/gen-mcp-docs.ts",
     "test": "vitest run",
     "lint": "eslint src",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "db:migrate": "tsx --env-file=../../.env ../../packages/cli/src/index.ts migrate"
+    "db:migrate": "tsx --env-file=../../.env ../../packages/cli/src/index.ts migrate",
+    "db:migrate:deploy": "node dist/migrate.js"
   },
   "dependencies": {
     "@headless-lms/adapter-body-markdown": "workspace:*",

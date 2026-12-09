@@ -11,6 +11,14 @@ const nextConfig: NextConfig = {
   // Dev-only: each server-side fetch is logged, so an API call and the line it
   // produced sit together.
   logging: { fetches: { fullUrl: true } },
+  async rewrites() {
+    if (process.env.NEXT_PUBLIC_API_SAME_ORIGIN !== "true") {
+      return [];
+    }
+    const apiUrl =
+      process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+    return [{ source: "/api/:path*", destination: `${apiUrl}/api/:path*` }];
+  },
   async redirects() {
     return [
       {

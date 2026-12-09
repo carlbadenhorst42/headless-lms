@@ -8,12 +8,13 @@ import { z } from "zod";
 import { AlertTriangle, Loader2 } from "lucide-react";
 
 import { authClient, signIn, signUp } from "@/lib/auth/client";
+import { PUBLIC_API_URL } from "@/lib/api/public-api-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/app-shell/logo";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
+const API_URL = PUBLIC_API_URL;
 
 type Stage = "activating" | "create" | "signin" | "invalid";
 
