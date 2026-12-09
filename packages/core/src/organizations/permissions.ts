@@ -220,6 +220,14 @@ export const PERMISSIONS = {
     about: 'course',
     implies: ['courses:read'],
   },
+  'courses:grade': {
+    group: 'courses',
+    label: 'Grade assignments',
+    description:
+      'Review assignment submissions, save and release grades, and open another attempt.',
+    about: 'course',
+    implies: ['courses:read'],
+  },
   'progress:read': {
     group: 'courses',
     label: 'See learners and progress',

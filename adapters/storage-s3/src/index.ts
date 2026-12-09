@@ -102,12 +102,13 @@ export class S3StorageAdapter implements ObjectStorage {
   }
 
   async presignDownload(input: PresignDownloadInput): Promise<string> {
+    const cacheControl = input.privateCache ? "private, no-store" : PUBLIC_CACHE_CONTROL;
     const disposition = input.downloadFilename
       ? `attachment; filename="${input.downloadFilename.replace(/"/g, "")}"`
       : null;
     if (this.cloudFront) {
       const query = [
-        `response-cache-control=${encodeURIComponent(PUBLIC_CACHE_CONTROL)}`,
+        `response-cache-control=${encodeURIComponent(cacheControl)}`,
         ...(disposition ? [`response-content-disposition=${encodeURIComponent(disposition)}`] : []),
       ].join("&");
       return signCloudFrontUrl({
@@ -120,7 +121,7 @@ export class S3StorageAdapter implements ObjectStorage {
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: input.key,
-      ResponseCacheControl: PUBLIC_CACHE_CONTROL,
+      ResponseCacheControl: cacheControl,
       ...(disposition ? { ResponseContentDisposition: disposition } : {}),
     });
     return getSignedUrl(this.client, command, { expiresIn: input.expiresInSeconds });

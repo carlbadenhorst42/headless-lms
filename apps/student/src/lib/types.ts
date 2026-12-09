@@ -9,6 +9,7 @@ export interface Lesson {
   id: string;
   title: string;
   order: number;
+  hasAssignment?: boolean;
   /** The activity's `settings.content` Plate value, or null when unset. */
   content: ActivityContent | null;
   /** URLs for the files the activity links, keyed by asset id. */

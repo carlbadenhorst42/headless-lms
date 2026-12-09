@@ -1,0 +1,1 @@
+ALTER TABLE "assets" ADD COLUMN "assignment_only" boolean DEFAULT false NOT NULL;

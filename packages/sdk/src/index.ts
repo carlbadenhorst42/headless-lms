@@ -11,6 +11,7 @@ import { client } from "./generated/client.gen";
 import {
   Access as AccessGen,
   Apps as AppsGen,
+  Assignments as AssignmentsGen,
   Assets as AssetsGen,
   Automations as AutomationsGen,
   Chats as ChatsGen,
@@ -45,6 +46,7 @@ type Throwing<S> = {
 };
 
 export const Access = AccessGen as Throwing<typeof AccessGen>;
+export const Assignments = AssignmentsGen as Throwing<typeof AssignmentsGen>;
 export const Apps = AppsGen as Throwing<typeof AppsGen>;
 export const Assets = AssetsGen as Throwing<typeof AssetsGen>;
 export const Automations = AutomationsGen as Throwing<typeof AutomationsGen>;

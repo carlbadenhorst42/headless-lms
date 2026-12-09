@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   BarChart3,
   KeyRound,
+  ClipboardList,
   Layers,
   UserCog,
   MessagesSquare,
@@ -22,6 +23,12 @@ import { cn } from "@/lib/utils";
 // deep-linkable and each server-renders its own data.
 const TABS: { segment: string; label: string; icon: LucideIcon; needs: Permission[] }[] = [
   { segment: "content", label: "Content", icon: Layers, needs: ["courses:read"] },
+  {
+    segment: "assignments",
+    label: "Assignments",
+    icon: ClipboardList,
+    needs: ["courses:write", "courses:grade"],
+  },
   { segment: "analytics", label: "Analytics", icon: BarChart3, needs: ["progress:read"] },
   { segment: "access", label: "Access", icon: KeyRound, needs: ["progress:read"] },
   { segment: "discussion", label: "Comments", icon: MessagesSquare, needs: ["courses:moderate"] },

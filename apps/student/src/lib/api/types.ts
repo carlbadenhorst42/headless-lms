@@ -45,6 +45,7 @@ export interface ActivityContent {
   version?: number;
 }
 export interface ActivitySettings {
+  assignment?: unknown;
   title?: string;
   published?: boolean;
   content?: ActivityContent;

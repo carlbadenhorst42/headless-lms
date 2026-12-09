@@ -21,7 +21,7 @@ export function FooterNav({
   onPrev: () => void;
   onNext: () => void;
   onFinish: () => void;
-  onMarkComplete: () => void;
+  onMarkComplete?: () => void;
 }) {
   const ghost = (disabled: boolean): CSSProperties => ({
     border: "1px solid var(--line-btn)",
@@ -43,19 +43,22 @@ export function FooterNav({
         Previous
       </button>
 
-      <button
-        type="button"
-        onClick={onMarkComplete}
-        className="inline-flex items-center gap-2 rounded-full py-[11px] text-[14px] font-semibold"
-        style={
-          isCompleted
-            ? { background: "var(--brand-soft)", color: "var(--brand)", padding: "11px 22px" }
-            : { background: "var(--brand)", color: "var(--brand-contrast)", padding: "11px 24px" }
-        }
-      >
-        {isCompleted && <Check className="size-4" strokeWidth={2.4} />}
-        {isCompleted ? "Completed" : "Mark as complete"}
-      </button>
+      {(onMarkComplete || isCompleted) && (
+        <button
+          type="button"
+          onClick={onMarkComplete}
+          disabled={!onMarkComplete}
+          className="inline-flex items-center gap-2 rounded-full py-[11px] text-[14px] font-semibold"
+          style={
+            isCompleted
+              ? { background: "var(--brand-soft)", color: "var(--brand)", padding: "11px 22px" }
+              : { background: "var(--brand)", color: "var(--brand-contrast)", padding: "11px 24px" }
+          }
+        >
+          {isCompleted && <Check className="size-4" strokeWidth={2.4} />}
+          {isCompleted ? "Completed" : "Mark as complete"}
+        </button>
+      )}
 
       <button
         type="button"

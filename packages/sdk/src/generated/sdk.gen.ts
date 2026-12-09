@@ -195,6 +195,8 @@ import type {
   GetMemberProfileResponses,
   GetMemberPushConfigErrors,
   GetMemberPushConfigResponses,
+  GetMyAssignmentErrors,
+  GetMyAssignmentResponses,
   GetMyPermissionsErrors,
   GetMyPermissionsResponses,
   GetOrganizationErrors,
@@ -219,6 +221,8 @@ import type {
   GetWebhookResponses,
   GetWebhookSecretErrors,
   GetWebhookSecretResponses,
+  GradeAssignmentErrors,
+  GradeAssignmentResponses,
   GrantEntitlementErrors,
   GrantEntitlementResponses,
   InviteSpaceMemberErrors,
@@ -242,6 +246,8 @@ import type {
   ListAssetsResponses,
   ListAssetUsesErrors,
   ListAssetUsesResponses,
+  ListAssignmentSubmissionsErrors,
+  ListAssignmentSubmissionsResponses,
   ListAutomationActionsErrors,
   ListAutomationActionsResponses,
   ListAutomationRunsErrors,
@@ -358,6 +364,8 @@ import type {
   RenameDownloadAssetResponses,
   RenameEventAssetErrors,
   RenameEventAssetResponses,
+  ReopenAssignmentErrors,
+  ReopenAssignmentResponses,
   ReorderActivitiesErrors,
   ReorderActivitiesResponses,
   ReorderDownloadAssetsErrors,
@@ -412,6 +420,8 @@ import type {
   SendChatMessageResponses,
   SendChatTypingErrors,
   SendChatTypingResponses,
+  SetAssignmentErrors,
+  SetAssignmentResponses,
   SetChatSubscriptionErrors,
   SetChatSubscriptionResponses,
   SetCommentReactionErrors,
@@ -441,6 +451,8 @@ import type {
   StreamChatEventsErrors,
   StreamChatEventsResponse,
   StreamChatEventsResponses,
+  SubmitAssignmentErrors,
+  SubmitAssignmentResponses,
   SubmitPostErrors,
   SubmitPostResponses,
   TransferOwnershipErrors,
@@ -6795,6 +6807,251 @@ export class Posts {
   }
 }
 
+export class Assignments {
+  /**
+   * Author an assignment on a course activity
+   *
+   * Requires course authoring permission. Updating the assignment does not change the rubric stored on a submitted attempt.
+   */
+  public static setAssignment<ThrowOnError extends boolean = false>(
+    parameters: {
+      activityId: string;
+      instructions: string;
+      dueAt: string | null;
+      criteria: Array<{
+        label: string;
+        levels: Array<{
+          label: string;
+          description: string;
+          points: number;
+        }>;
+      }>;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<SetAssignmentResponses, SetAssignmentErrors, ThrowOnError, "data"> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "activityId" },
+            { in: "body", key: "instructions" },
+            { in: "body", key: "dueAt" },
+            { in: "body", key: "criteria" },
+          ],
+        },
+      ],
+    );
+    return (options?.client ?? client).put<
+      SetAssignmentResponses,
+      SetAssignmentErrors,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/activities/{activityId}/assignment",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    });
+  }
+
+  /**
+   * Read your assignment and attempts
+   *
+   * Requires access to the published activity. Only released grades are visible.
+   */
+  public static getMyAssignment<ThrowOnError extends boolean = false>(
+    parameters: {
+      activityId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<GetMyAssignmentResponses, GetMyAssignmentErrors, ThrowOnError, "data"> {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "activityId" }] }]);
+    return (options?.client ?? client).get<
+      GetMyAssignmentResponses,
+      GetMyAssignmentErrors,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/member/activities/{activityId}/assignment",
+      ...options,
+      ...params,
+    });
+  }
+
+  /**
+   * Submit an open assignment attempt
+   *
+   * Attach your own confirmed member uploads. First submission completes the activity. Repeating the same attempt and request ID returns its receipt.
+   */
+  public static submitAssignment<ThrowOnError extends boolean = false>(
+    parameters: {
+      activityId: string;
+      attempt: number;
+      requestId: string;
+      text: string;
+      assetIds: Array<string>;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<SubmitAssignmentResponses, SubmitAssignmentErrors, ThrowOnError, "data"> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "activityId" },
+            { in: "body", key: "attempt" },
+            { in: "body", key: "requestId" },
+            { in: "body", key: "text" },
+            { in: "body", key: "assetIds" },
+          ],
+        },
+      ],
+    );
+    return (options?.client ?? client).post<
+      SubmitAssignmentResponses,
+      SubmitAssignmentErrors,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/member/activities/{activityId}/assignment/submissions",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    });
+  }
+
+  /**
+   * List attempts for grading
+   *
+   * Requires `courses:grade`. Includes private drafts and opened attempts.
+   */
+  public static listAssignmentSubmissions<ThrowOnError extends boolean = false>(
+    parameters: {
+      activityId: string;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<
+    ListAssignmentSubmissionsResponses,
+    ListAssignmentSubmissionsErrors,
+    ThrowOnError,
+    "data"
+  > {
+    const params = buildClientParams([parameters], [{ args: [{ in: "path", key: "activityId" }] }]);
+    return (options?.client ?? client).get<
+      ListAssignmentSubmissionsResponses,
+      ListAssignmentSubmissionsErrors,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/activities/{activityId}/assignment/submissions",
+      ...options,
+      ...params,
+    });
+  }
+
+  /**
+   * Save or release rubric scores and feedback
+   *
+   * Requires `courses:grade`. Each selection is the zero-based index of the level in the rubric stored with the attempt. Supply the current revision to avoid overwriting another grader’s changes.
+   */
+  public static gradeAssignment<ThrowOnError extends boolean = false>(
+    parameters: {
+      activityId: string;
+      orgUserId: string;
+      attempt: number;
+      selections: Array<number>;
+      feedback: string;
+      release: boolean;
+      revision: number;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<GradeAssignmentResponses, GradeAssignmentErrors, ThrowOnError, "data"> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "activityId" },
+            { in: "path", key: "orgUserId" },
+            { in: "path", key: "attempt" },
+            { in: "body", key: "selections" },
+            { in: "body", key: "feedback" },
+            { in: "body", key: "release" },
+            { in: "body", key: "revision" },
+          ],
+        },
+      ],
+    );
+    return (options?.client ?? client).put<
+      GradeAssignmentResponses,
+      GradeAssignmentErrors,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/activities/{activityId}/assignment/submissions/{orgUserId}/{attempt}/grade",
+      ...options,
+      ...params,
+      headers: {
+        "Content-Type": "application/json",
+        ...options?.headers,
+        ...params.headers,
+      },
+    });
+  }
+
+  /**
+   * Open another attempt for a student
+   *
+   * Requires `courses:grade`. Earlier submissions and released grades remain in the history.
+   */
+  public static reopenAssignment<ThrowOnError extends boolean = false>(
+    parameters: {
+      activityId: string;
+      orgUserId: string;
+      attempt: number;
+    },
+    options?: Options<never, ThrowOnError>,
+  ): RequestResult<ReopenAssignmentResponses, ReopenAssignmentErrors, ThrowOnError, "data"> {
+    const params = buildClientParams(
+      [parameters],
+      [
+        {
+          args: [
+            { in: "path", key: "activityId" },
+            { in: "path", key: "orgUserId" },
+            { in: "path", key: "attempt" },
+          ],
+        },
+      ],
+    );
+    return (options?.client ?? client).post<
+      ReopenAssignmentResponses,
+      ReopenAssignmentErrors,
+      ThrowOnError,
+      "data"
+    >({
+      responseStyle: "data",
+      url: "/api/activities/{activityId}/assignment/submissions/{orgUserId}/{attempt}/reopen",
+      ...options,
+      ...params,
+    });
+  }
+}
+
 export class Entitlements {
   /**
    * List grants
@@ -7732,6 +7989,7 @@ export class Assets {
    */
   public static requestUpload<ThrowOnError extends boolean = false>(
     parameters: {
+      assignmentOnly?: true;
       filename: string;
       contentType: string;
       source?: "library" | "member";
@@ -7744,6 +8002,7 @@ export class Assets {
       [
         {
           args: [
+            { in: "body", key: "assignmentOnly" },
             { in: "body", key: "filename" },
             { in: "body", key: "contentType" },
             { in: "body", key: "source" },

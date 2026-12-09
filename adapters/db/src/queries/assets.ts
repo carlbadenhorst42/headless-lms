@@ -57,7 +57,7 @@ function writableItem(reach: Exclude<AssetScope["reach"], "all">): SQL | null {
 
 function visibleTo(scope: AssetScope): SQL {
   if (scope.reach === "all") {
-    return sql`true`;
+    return sql`(not a.assignment_only or a.uploaded_by = ${scope.viewerId})`;
   }
   const own = sql`(a.source = 'member' and a.uploaded_by = ${scope.viewerId})`;
   const writable = writableItem(scope.reach);
@@ -177,7 +177,7 @@ export class DrizzleAssetsQueries implements AssetsQueries {
         columns: sql`paged.org_id, paged.id, paged.key, paged.kind, paged.source, paged.filename,
           paged.content_type, paged.size, paged.status, paged.uploaded_by, paged.content_id,
           paged.created_at, paged.updated_at,
-          paged.status = 'ready' as shown,
+          (paged.status = 'ready' and not paged.assignment_only) as shown,
           (paged.status = 'ready' and paged.source = 'library') as downloadable`,
       })}
     `);

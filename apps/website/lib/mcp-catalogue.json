@@ -454,6 +454,23 @@
       "removes": false
     },
     {
+      "permission": "courses:grade",
+      "resource": "courses",
+      "action": "grade",
+      "label": "Grade assignments",
+      "description": "Review assignment submissions, save and release grades, and open another attempt.",
+      "about": "course",
+      "implies": [
+        "courses:read"
+      ],
+      "roles": [
+        "Owner",
+        "Admin",
+        "Instructor"
+      ],
+      "removes": false
+    },
+    {
       "permission": "progress:read",
       "resource": "progress",
       "action": "read",

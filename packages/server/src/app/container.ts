@@ -24,6 +24,7 @@ import {
   DrizzleOutboxStore,
   DrizzlePostsQueries,
   DrizzleProgressRepository,
+  DrizzleAssignmentRepository,
   DrizzleUnitOfWork,
   DrizzleCommentsQueries,
   DrizzleProgressQueries,
@@ -64,6 +65,7 @@ import {
 } from '@headless-lms/core/entitlements';
 import {
   ProgressServiceImpl,
+  AssignmentService,
   progressQueryAccess,
   type ProgressQueries,
 } from '@headless-lms/core/progress';
@@ -292,6 +294,7 @@ export interface Container {
   content: ContentService;
   entitlements: EntitlementsServiceImpl;
   progress: ProgressServiceImpl;
+  assignments: AssignmentService;
   discussion: DiscussionServiceImpl;
   posts: PostServiceImpl;
   chats: ChatServiceImpl;
@@ -311,6 +314,14 @@ export interface Container {
   devices: DevicesServiceImpl;
   notificationList: NotificationsServiceImpl;
   queries: {
+    assignments: {
+      memberView: AssignmentService['memberView'];
+      staffView(
+        ...args: Parameters<AssignmentService['staffView']>
+      ): Promise<
+        (Awaited<ReturnType<AssignmentService['staffView']>>[number] & { student: string })[]
+      >;
+    };
     assets: GuardedQueries<AssetsQueries>;
     automations: GuardedQueries<AutomationsQueries>;
     identity: GuardedQueries<IdentityQueries>;
@@ -408,6 +419,7 @@ export async function buildContainer(
   );
 
   const fileUrls = createFileUrls((key) => storage.publicUrl(key));
+  const assignmentRepo = new DrizzleAssignmentRepository(db);
   const assets: AssetsServiceImpl = new AssetsServiceImpl({
     storage,
     repo: new DrizzleAssetsRepository(db, assetsLogger),
@@ -416,7 +428,7 @@ export async function buildContainer(
       outbox: new DrizzleOutboxAppender(tx, outboxLogger),
     })),
     content: () => content,
-    usage: () => [content, discussion, identity],
+    usage: () => [content, discussion, identity, assignmentRepo],
     uses: () => content,
     memberImageMaxBytes: config.memberImageMaxBytes,
     memberFileMaxBytes: config.memberFileMaxBytes,
@@ -603,6 +615,7 @@ export async function buildContainer(
   // structure and completion rules the service evaluates against.
   const progressUow = new DrizzleUnitOfWork(db, (tx) => ({
     progress: new DrizzleProgressRepository(tx, progressLogger),
+    assignments: new DrizzleAssignmentRepository(tx),
     outbox: new DrizzleOutboxAppender(tx, outboxLogger),
   }));
   const progress = new ProgressServiceImpl({
@@ -611,6 +624,16 @@ export async function buildContainer(
     system: organizations,
     uow: progressUow,
     logger: progressLogger,
+  });
+
+  const assignments = new AssignmentService({
+    content,
+    access: entitlements,
+    system: organizations,
+    assets,
+    repo: assignmentRepo,
+    uow: progressUow,
+    progress,
   });
 
   const discussionReads = new DrizzleDiscussionRepository(db, discussionLogger);
@@ -758,6 +781,27 @@ export async function buildContainer(
       new DrizzleEntitlementsQueries(db, { roles: orgRoleSet(options?.roles), fileUrls }),
       entitlementsQueryAccess,
     ),
+    assignments: {
+      memberView: assignments.memberView.bind(assignments),
+      staffView: async (...args: Parameters<AssignmentService['staffView']>) => {
+        const orgId = args[1].orgId;
+        const attempts = await assignments.staffView(...args);
+        const names = new Map(
+          await Promise.all(
+            [...new Set(attempts.map((attempt) => attempt.orgUserId))].map(async (id) => {
+              const member = await organizations.getOrgUserById(orgId, id);
+              const person = member && (await organizations.personIn(orgId, member.userId));
+              const name = person && [person.firstName, person.lastName].filter(Boolean).join(' ');
+              return [id, name || person?.email || id] as const;
+            }),
+          ),
+        );
+        return attempts.map((attempt) => ({
+          ...attempt,
+          student: names.get(attempt.orgUserId) ?? attempt.orgUserId,
+        }));
+      },
+    },
     progress: guardQueries<ProgressQueries>(new DrizzleProgressQueries(db), progressQueryAccess),
     reporting: guardQueries<ReportingQueries>(
       new DrizzleReportingQueries(db, { roles: orgRoleSet(options?.roles) }),
@@ -1047,6 +1091,7 @@ export async function buildContainer(
     content,
     entitlements,
     progress,
+    assignments,
     discussion,
     posts,
     chats,

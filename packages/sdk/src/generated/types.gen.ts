@@ -491,6 +491,7 @@ export type ListRolesResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -686,6 +687,7 @@ export type CreateRoleResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -944,6 +946,7 @@ export type GetRoleResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -1148,6 +1151,7 @@ export type UpdateRoleResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -1335,6 +1339,7 @@ export type ResetRoleResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -21708,6 +21713,677 @@ export type CreateActivityResponses = {
 
 export type CreateActivityResponse = CreateActivityResponses[keyof CreateActivityResponses];
 
+export type SetAssignmentData = {
+  body: {
+    instructions: string;
+    dueAt: string | null;
+    criteria: Array<{
+      label: string;
+      levels: Array<{
+        label: string;
+        description: string;
+        points: number;
+      }>;
+    }>;
+  };
+  path: {
+    /**
+     * The activity id.
+     */
+    activityId: string;
+  };
+  query?: never;
+  url: "/api/activities/{activityId}/assignment";
+};
+
+export type SetAssignmentErrors = {
+  /**
+   * Default Response
+   */
+  400: {
+    error: string;
+    message?: string;
+    requestId?: string;
+    issues?: Array<{
+      /**
+       * Where in the request, such as `body.topics[1].name`
+       */
+      path: string;
+      message: string;
+    }>;
+  };
+  /**
+   * Default Response
+   */
+  401: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  403: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  404: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request body is larger than 1 MiB (1,048,576 bytes). Nothing was changed.
+   */
+  413: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request has a body in a content type the API does not read, such as `application/xml`. Send the body as `application/json`. Nothing was changed.
+   */
+  415: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  500: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+};
+
+export type SetAssignmentError = SetAssignmentErrors[keyof SetAssignmentErrors];
+
+export type SetAssignmentResponses = {
+  /**
+   * Default Response
+   */
+  204: unknown;
+};
+
+export type GetMyAssignmentData = {
+  body?: never;
+  path: {
+    /**
+     * The activity id.
+     */
+    activityId: string;
+  };
+  query?: never;
+  url: "/api/member/activities/{activityId}/assignment";
+};
+
+export type GetMyAssignmentErrors = {
+  /**
+   * Default Response
+   */
+  400: {
+    error: string;
+    message?: string;
+    requestId?: string;
+    issues?: Array<{
+      /**
+       * Where in the request, such as `body.topics[1].name`
+       */
+      path: string;
+      message: string;
+    }>;
+  };
+  /**
+   * Default Response
+   */
+  401: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  403: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  404: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  500: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+};
+
+export type GetMyAssignmentError = GetMyAssignmentErrors[keyof GetMyAssignmentErrors];
+
+export type GetMyAssignmentResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    assignment: {
+      instructions: string;
+      dueAt: string | null;
+      criteria: Array<{
+        label: string;
+        levels: Array<{
+          label: string;
+          description: string;
+          points: number;
+        }>;
+      }>;
+    };
+    attempts: Array<{
+      attempt: number;
+      orgUserId: string;
+      assignment: {
+        instructions: string;
+        dueAt: string | null;
+        criteria: Array<{
+          label: string;
+          levels: Array<{
+            label: string;
+            description: string;
+            points: number;
+          }>;
+        }>;
+      };
+      submittedAt: string | null;
+      late: boolean;
+      text: string;
+      files: Array<{
+        id: string;
+        filename: string;
+        url: string;
+      }>;
+      grade: {
+        selections: Array<number>;
+        feedback: string;
+        total: number;
+        maximum: number;
+        releasedAt: string | null;
+      } | null;
+      revision: number;
+    }>;
+    nextAttempt: number | null;
+  };
+};
+
+export type GetMyAssignmentResponse = GetMyAssignmentResponses[keyof GetMyAssignmentResponses];
+
+export type SubmitAssignmentData = {
+  body: {
+    attempt: number;
+    requestId: string;
+    text: string;
+    assetIds: Array<string>;
+  };
+  path: {
+    /**
+     * The activity id.
+     */
+    activityId: string;
+  };
+  query?: never;
+  url: "/api/member/activities/{activityId}/assignment/submissions";
+};
+
+export type SubmitAssignmentErrors = {
+  /**
+   * Default Response
+   */
+  400: {
+    error: string;
+    message?: string;
+    requestId?: string;
+    issues?: Array<{
+      /**
+       * Where in the request, such as `body.topics[1].name`
+       */
+      path: string;
+      message: string;
+    }>;
+  };
+  /**
+   * Default Response
+   */
+  401: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  403: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  404: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  409: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request body is larger than 1 MiB (1,048,576 bytes). Nothing was changed.
+   */
+  413: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request has a body in a content type the API does not read, such as `application/xml`. Send the body as `application/json`. Nothing was changed.
+   */
+  415: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  500: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+};
+
+export type SubmitAssignmentError = SubmitAssignmentErrors[keyof SubmitAssignmentErrors];
+
+export type SubmitAssignmentResponses = {
+  /**
+   * Default Response
+   */
+  200: {
+    assignment: {
+      instructions: string;
+      dueAt: string | null;
+      criteria: Array<{
+        label: string;
+        levels: Array<{
+          label: string;
+          description: string;
+          points: number;
+        }>;
+      }>;
+    };
+    attempts: Array<{
+      attempt: number;
+      orgUserId: string;
+      assignment: {
+        instructions: string;
+        dueAt: string | null;
+        criteria: Array<{
+          label: string;
+          levels: Array<{
+            label: string;
+            description: string;
+            points: number;
+          }>;
+        }>;
+      };
+      submittedAt: string | null;
+      late: boolean;
+      text: string;
+      files: Array<{
+        id: string;
+        filename: string;
+        url: string;
+      }>;
+      grade: {
+        selections: Array<number>;
+        feedback: string;
+        total: number;
+        maximum: number;
+        releasedAt: string | null;
+      } | null;
+      revision: number;
+    }>;
+    nextAttempt: number | null;
+  };
+};
+
+export type SubmitAssignmentResponse = SubmitAssignmentResponses[keyof SubmitAssignmentResponses];
+
+export type ListAssignmentSubmissionsData = {
+  body?: never;
+  path: {
+    /**
+     * The activity id.
+     */
+    activityId: string;
+  };
+  query?: never;
+  url: "/api/activities/{activityId}/assignment/submissions";
+};
+
+export type ListAssignmentSubmissionsErrors = {
+  /**
+   * Default Response
+   */
+  400: {
+    error: string;
+    message?: string;
+    requestId?: string;
+    issues?: Array<{
+      /**
+       * Where in the request, such as `body.topics[1].name`
+       */
+      path: string;
+      message: string;
+    }>;
+  };
+  /**
+   * Default Response
+   */
+  401: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  403: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  404: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  500: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+};
+
+export type ListAssignmentSubmissionsError =
+  ListAssignmentSubmissionsErrors[keyof ListAssignmentSubmissionsErrors];
+
+export type ListAssignmentSubmissionsResponses = {
+  /**
+   * Default Response
+   */
+  200: Array<{
+    attempt: number;
+    orgUserId: string;
+    assignment: {
+      instructions: string;
+      dueAt: string | null;
+      criteria: Array<{
+        label: string;
+        levels: Array<{
+          label: string;
+          description: string;
+          points: number;
+        }>;
+      }>;
+    };
+    submittedAt: string | null;
+    late: boolean;
+    text: string;
+    files: Array<{
+      id: string;
+      filename: string;
+      url: string;
+    }>;
+    grade: {
+      selections: Array<number>;
+      feedback: string;
+      total: number;
+      maximum: number;
+      releasedAt: string | null;
+    } | null;
+    revision: number;
+    student: string;
+  }>;
+};
+
+export type ListAssignmentSubmissionsResponse =
+  ListAssignmentSubmissionsResponses[keyof ListAssignmentSubmissionsResponses];
+
+export type GradeAssignmentData = {
+  body: {
+    selections: Array<number>;
+    feedback: string;
+    release: boolean;
+    revision: number;
+  };
+  path: {
+    /**
+     * The activity id.
+     */
+    activityId: string;
+    orgUserId: string;
+    attempt: number;
+  };
+  query?: never;
+  url: "/api/activities/{activityId}/assignment/submissions/{orgUserId}/{attempt}/grade";
+};
+
+export type GradeAssignmentErrors = {
+  /**
+   * Default Response
+   */
+  400: {
+    error: string;
+    message?: string;
+    requestId?: string;
+    issues?: Array<{
+      /**
+       * Where in the request, such as `body.topics[1].name`
+       */
+      path: string;
+      message: string;
+    }>;
+  };
+  /**
+   * Default Response
+   */
+  401: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  403: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  404: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  409: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request body is larger than 1 MiB (1,048,576 bytes). Nothing was changed.
+   */
+  413: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request has a body in a content type the API does not read, such as `application/xml`. Send the body as `application/json`. Nothing was changed.
+   */
+  415: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  500: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+};
+
+export type GradeAssignmentError = GradeAssignmentErrors[keyof GradeAssignmentErrors];
+
+export type GradeAssignmentResponses = {
+  /**
+   * Default Response
+   */
+  204: unknown;
+};
+
+export type ReopenAssignmentData = {
+  body?: never;
+  path: {
+    /**
+     * The activity id.
+     */
+    activityId: string;
+    orgUserId: string;
+    attempt: number;
+  };
+  query?: never;
+  url: "/api/activities/{activityId}/assignment/submissions/{orgUserId}/{attempt}/reopen";
+};
+
+export type ReopenAssignmentErrors = {
+  /**
+   * Default Response
+   */
+  400: {
+    error: string;
+    message?: string;
+    requestId?: string;
+    issues?: Array<{
+      /**
+       * Where in the request, such as `body.topics[1].name`
+       */
+      path: string;
+      message: string;
+    }>;
+  };
+  /**
+   * Default Response
+   */
+  401: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  403: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  404: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  409: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request body is larger than 1 MiB (1,048,576 bytes). Nothing was changed.
+   */
+  413: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * The request has a body in a content type the API does not read, such as `application/xml`. Send the body as `application/json`. Nothing was changed.
+   */
+  415: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+  /**
+   * Default Response
+   */
+  500: {
+    error: string;
+    message?: string;
+    requestId?: string;
+  };
+};
+
+export type ReopenAssignmentError = ReopenAssignmentErrors[keyof ReopenAssignmentErrors];
+
+export type ReopenAssignmentResponses = {
+  /**
+   * Default Response
+   */
+  204: unknown;
+};
+
 export type ListEntitlementsData = {
   body?: never;
   path?: never;
@@ -25017,6 +25693,10 @@ export type ListAssetsResponse = ListAssetsResponses[keyof ListAssetsResponses];
 export type RequestUploadData = {
   body: {
     /**
+     * Limit the member upload to private assignment submissions.
+     */
+    assignmentOnly?: true;
+    /**
      * The name of the file. A download of it is saved under this name.
      */
     filename: string;
@@ -26553,6 +27233,7 @@ export type ListPermissionsResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -26601,6 +27282,7 @@ export type ListPermissionsResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -26716,6 +27398,7 @@ export type GetMyPermissionsResponses = {
       | "courses:write"
       | "courses:delete"
       | "courses:moderate"
+      | "courses:grade"
       | "progress:read"
       | "downloads:read"
       | "downloads:write"
@@ -26765,6 +27448,7 @@ export type GetMyPermissionsResponses = {
         | "courses:write"
         | "courses:delete"
         | "courses:moderate"
+        | "courses:grade"
         | "progress:read"
         | "downloads:read"
         | "downloads:write"

@@ -92,7 +92,7 @@ export class ProgressServiceImpl implements ProgressService {
     if (!structure) {
       throw new NotFoundError('Activity', input.activityId);
     }
-    const { courseId, modules } = structure;
+    const { courseId } = structure;
     const opens =
       actor.permissions.has('courses:read', courseId) ||
       (structure.courseStatus === 'published' &&
@@ -105,35 +105,62 @@ export class ProgressServiceImpl implements ProgressService {
       });
       throw new NotFoundError('Activity', input.activityId);
     }
-    return this.uow.run(async (scope) => {
-      // Serializes concurrent reports for this student+course (locks are tx-scoped;
-      // both racers lock in the same order, the loser waits and then sees committed state).
-      const lockIds = [
-        ...modules.flatMap((m) => m.activityIds),
-        ...modules.map((m) => m.id),
-        courseId,
-      ];
-      await scope.progress.findByTargets(orgId, input.orgUserId, lockIds, { forUpdate: true });
-      const events: NewProgressEvent[] = [];
-      let record = await this.ensureActivityRecord(orgId, input, scope, events);
-      const state = mergeReports(record.position, input.reports);
-      if (state.changed) {
-        record = (await scope.progress.update(orgId, record.id, { position: state.map })) ?? record;
-      }
-      if (!record.completedAt && completionSatisfied(structure.completion, state.claimed)) {
-        record =
-          (await scope.progress.update(orgId, record.id, {
-            completedAt: new Date(),
-          })) ?? record;
-        events.push(progressEvents.progressCompleted.make({ orgId, data: record }));
-        await this.completeContainers(orgId, input, courseId, modules, scope, events);
-        this.logger.info('progress completed', { orgId, recordId: record.id });
-      }
-      if (events.length > 0) {
-        await scope.outbox.append(events);
-      }
-      return record;
-    });
+    return this.uow.run((scope) => this.record(structure, input, orgId, scope));
+  }
+
+  async completeAssignment(
+    structure: ActivityCourseStructure,
+    actor: Actor,
+    activityId: string,
+    scope: ProgressWriteScope,
+  ): Promise<void> {
+    await this.record(
+      structure,
+      { activityId, orgUserId: actor.id, reports: [] },
+      actor.orgId,
+      scope,
+      true,
+    );
+  }
+
+  private async record(
+    structure: ActivityCourseStructure,
+    input: Reporter,
+    orgId: string,
+    scope: ProgressWriteScope,
+    submitted = false,
+  ): Promise<ProgressRecord> {
+    const { courseId, modules } = structure;
+    // Serializes concurrent reports for this student+course (locks are tx-scoped;
+    // both racers lock in the same order, the loser waits and then sees committed state).
+    const lockIds = [
+      ...modules.flatMap((m) => m.activityIds),
+      ...modules.map((m) => m.id),
+      courseId,
+    ];
+    await scope.progress.findByTargets(orgId, input.orgUserId, lockIds, { forUpdate: true });
+    const events: NewProgressEvent[] = [];
+    let record = await this.ensureActivityRecord(orgId, input, scope, events);
+    const state = mergeReports(record.position, input.reports);
+    if (state.changed) {
+      record = (await scope.progress.update(orgId, record.id, { position: state.map })) ?? record;
+    }
+    if (
+      !record.completedAt &&
+      (submitted || completionSatisfied(structure.completion, state.claimed))
+    ) {
+      record =
+        (await scope.progress.update(orgId, record.id, {
+          completedAt: new Date(),
+        })) ?? record;
+      events.push(progressEvents.progressCompleted.make({ orgId, data: record }));
+      await this.completeContainers(orgId, input, courseId, modules, scope, events);
+      this.logger.info('progress completed', { orgId, recordId: record.id });
+    }
+    if (events.length > 0) {
+      await scope.outbox.append(events);
+    }
+    return record;
   }
 
   private async ensureActivityRecord(

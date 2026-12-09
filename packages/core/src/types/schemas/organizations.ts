@@ -36,6 +36,7 @@ export const PERMISSION_KEYS = [
   'courses:write',
   'courses:delete',
   'courses:moderate',
+  'courses:grade',
   'progress:read',
   'downloads:read',
   'downloads:write',

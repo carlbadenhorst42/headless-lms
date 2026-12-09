@@ -106,6 +106,10 @@ export function registerOpenApi(app: FastifyInstance, config: ServerConfig): voi
           name: 'Progress',
           description: 'Per-student progress and completion through course content',
         },
+        {
+          name: 'Assignments',
+          description: 'Course assignments, private submissions, rubrics and grade release',
+        },
         { name: 'Discussion', description: 'Learner comments, replies, reactions and moderation' },
         {
           name: 'Communities',

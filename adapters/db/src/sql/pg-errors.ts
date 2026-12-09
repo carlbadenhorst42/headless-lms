@@ -131,6 +131,11 @@ const KEY_DETAIL = /^Key \((.+?)\)=\((.+?)\)/;
  */
 export function translateConstraintViolation(err: unknown): ConflictError | undefined {
   const pg = pgErrorFields(err);
+  if (pg?.code === "23503" && pg.constraint === "assignment_files_asset_fk") {
+    return Object.assign(new ConflictError("An assignment file is still in use or was removed"), {
+      cause: err,
+    });
+  }
   if (pg?.code !== "23505") {
     return undefined;
   }

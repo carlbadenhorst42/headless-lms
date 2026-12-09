@@ -62,6 +62,7 @@ import {
 } from '../shared/errors.js';
 import { noopLogger } from '../shared/logger.js';
 import { spaceSettingsDefaults } from '../types/schemas/content.js';
+import { assignmentSchema } from '../types/schemas/assignments.js';
 import type { AssetUse, EventMetadata, JsonValue, Permission } from '../types/index.js';
 
 /** URL-safe slug derived from a title. Domain rule owned by the service. */
@@ -87,7 +88,10 @@ function isPublishedActivity(settings: unknown): boolean {
 }
 
 function completionSetting(settings: unknown): JsonValue | null {
-  return (settings as { completion?: JsonValue } | null)?.completion ?? null;
+  const value = settings as { assignment?: JsonValue; completion?: JsonValue } | null;
+  return assignmentSchema.safeParse(value?.assignment).success
+    ? { rule: 'assignment' }
+    : (value?.completion ?? null);
 }
 
 function actorMetadata(actor: Actor): { actorId: string } {
@@ -433,6 +437,7 @@ export class ContentService
     const [activity] = await this.repo.listActivities(orgId, { ids: [activityId] }, [
       'published',
       'completion',
+      'assignment',
     ]);
     if (!activity || !isPublishedActivity(activity.settings)) {
       return null;

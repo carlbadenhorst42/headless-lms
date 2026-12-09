@@ -969,6 +969,7 @@ describe('the course structure a progress report is checked against', () => {
     expect(repo.listActivities).toHaveBeenCalledWith('org1', { ids: ['act2'] }, [
       'published',
       'completion',
+      'assignment',
     ]);
     expect(repo.listActivities).toHaveBeenCalledWith('org1', { courseIds: ['c1'] }, ['published']);
   });

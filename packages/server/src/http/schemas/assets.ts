@@ -78,6 +78,10 @@ export type AssetIdParam = z.infer<typeof AssetIdParam>;
 
 export const RequestUpload = z
   .object({
+    assignmentOnly: z
+      .literal(true)
+      .optional()
+      .describe('Limit the member upload to private assignment submissions.'),
     filename: z
       .string()
       .trim()

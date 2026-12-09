@@ -18,3 +18,4 @@ export * from './content-communities.js';
 export * from './automations-notifications.js';
 export * from './identity-notification-settings.js';
 export * from './reporting.js';
+export * from './assignments.js';
